@@ -39,3 +39,7 @@ env/
 .DS_Store
 Thumbs.db
 *.pdf
+
+# Downloaded match data
+data/
+
