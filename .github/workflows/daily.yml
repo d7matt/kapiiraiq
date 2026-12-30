@@ -9,6 +9,10 @@ on:
         description: "Publish predictions (cannot be undone)"
         type: boolean
         default: false
+      telegram_test:
+        description: "Send a Telegram test message"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +33,12 @@ jobs:
           cache-dependency-path: pipeline/requirements.txt
       - run: pip install -r pipeline/requirements.txt
       - run: python -m pytest -q
+      - name: Telegram test
+        if: inputs.telegram_test
+        run: python -m pipeline.telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Refresh fixtures
         run: python pipeline/fetch_fixtures.py
         env:
@@ -40,3 +50,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

@@ -10,6 +10,7 @@ from supabase import create_client
 
 from pipeline.history import MatchRecord, load_all_seasons
 from pipeline.model import DixonColesModel
+from pipeline.telegram import format_message, send
 
 XI = 0.005
 MODEL_VERSION = "dc-1"
@@ -113,6 +114,7 @@ def main():
         return
     db.table("predictions").insert(rows).execute()
     print(f"\nSaved {len(rows)} predictions.")
+    send(format_message(new, rows))
 
 
 if __name__ == "__main__":
