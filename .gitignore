@@ -43,3 +43,9 @@ Thumbs.db
 # Downloaded match data
 data/
 
+
+# web source folder
+!web/lib/
+
+# stray root install
+/node_modules/
