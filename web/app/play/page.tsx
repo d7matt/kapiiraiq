@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 
@@ -9,6 +9,8 @@ const db = createClient(
 type Open = { match_id: number; kickoff_utc: string; matches: { home_team: string; away_team: string } };
 type Board = { nickname: string; played: number; points: number; model_points: number };
 
+import Friends from "./Friends";
+
 export default function Play() {
   const [session, setSession] = useState<Session | null>(null);
   const [nickname, setNickname] = useState<string | null>(null);
@@ -18,6 +20,11 @@ export default function Play() {
   const [board, setBoard] = useState<Board[]>([]);
   const [error, setError] = useState("");
   const user = session?.user.id;
+
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get("group");
+    if (code) localStorage.setItem("invite", code);
+  }, []);
 
   useEffect(() => {
     db.auth.getSession().then(({ data }) => setSession(data.session));
@@ -119,7 +126,9 @@ export default function Play() {
           </p>
         ))}
       </section>
+      {session && nickname && <Friends db={db} />}
       <p className="text-xs opacity-60">18+. <a className="underline" href="/privacy">Privacy</a></p>
     </main>
   );
 }
+
