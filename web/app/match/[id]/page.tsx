@@ -158,6 +158,48 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         ))}
       </section>
 
+      {teams.map(([team, name], side) => {
+        const games = played.filter((m) => m.home_team_id === team || m.away_team_id === team);
+        const venue = games.filter((m) => (side === 0 ? m.home_team_id : m.away_team_id) === team);
+        const points = (m: Match) => {
+          const own = (m.home_team_id === team ? m.home_goals : m.away_goals) ?? 0;
+          const other = (m.home_team_id === team ? m.away_goals : m.home_goals) ?? 0;
+          return own > other ? 3 : own === other ? 1 : 0;
+        };
+        const won = venue.filter((m) => points(m) === 3).length;
+        const drawn = venue.filter((m) => points(m) === 1).length;
+        return (
+          <section key={team} className={card}>
+            <h2 className="font-semibold">{name}: recent results</h2>
+            <p className="text-xs opacity-60">
+              {side === 0 ? "At home" : "Away"} this season: {won} won, {drawn} drawn,{" "}
+              {venue.length - won - drawn} lost
+            </p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {games.slice(-5).reverse().map((m) => (
+                <li key={m.id} className="flex justify-between gap-2">
+                  <span>
+                    {short(m.home_team)} {m.home_goals} - {m.away_goals} {short(m.away_team)}
+                  </span>
+                  <b className={points(m) === 3 ? "text-emerald-600" : points(m) === 1 ? "opacity-60" : "text-red-600"}>
+                    {points(m) === 3 ? "W" : points(m) === 1 ? "D" : "L"}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <a
+        className={`${card} block text-sm font-semibold text-emerald-600`}
+        href={`https://news.google.com/search?q=${encodeURIComponent(`${home.name} ${away.name} team news`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Latest team news (opens Google News) &rarr;
+      </a>
+
       <p className="text-xs opacity-60">
         League matches this season only. These figures describe past games and are not the model&apos;s
         full reasoning. 18+.
@@ -165,4 +207,5 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     </main>
   );
 }
+
 
