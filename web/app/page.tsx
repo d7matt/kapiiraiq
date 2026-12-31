@@ -112,8 +112,10 @@ function Markets({ p, league }: { p: Prediction; league: string }) {
   );
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ league?: string }> }) {
-  const asked = (await searchParams).league ?? "PL";
+export default async function Home({ searchParams }: { searchParams: Promise<{ league?: string; view?: string }> }) {
+  const params = await searchParams;
+  const asked = params.league ?? "PL";
+  const view = params.view === "fixtures" || params.view === "results" ? params.view : "picks";
   const league = asked in LEAGUES ? asked : "PL";
   const now = Date.now();
   const iso = (hours: number) => new Date(now + hours * 3600000).toISOString();
@@ -135,97 +137,125 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const later = fixtures.filter((f) => !predicted.has(f.id));
   const hits = results.filter((r) => r.top_pick_correct).length;
 
+  const days = new Map<string, Fixture[]>();
+  for (const f of later) {
+    const day = when(f.kickoff_utc).replace(/,? \d\d:\d\d$/, "");
+    days.set(day, [...(days.get(day) ?? []), f]);
+  }
+  const tabs = [["picks", "Predictions"], ["fixtures", "Fixtures"], ["results", "Results"]];
+  const chip = "rounded-xl border border-current/15 px-1 py-2 text-center text-sm font-semibold";
+
   return (
-    <main className="mx-auto max-w-xl px-4 py-6">
+    <main className="mx-auto max-w-xl px-4 pt-4 pb-28">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">
           Kapiira<span className="text-emerald-500">IQ</span>
         </h1>
-        <a href="https://t.me/kapiiraiq" className="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white">
-          Join Telegram
+        <a href="https://t.me/kapiiraiq" className="rounded-full bg-sky-600 px-3 py-1.5 text-sm font-semibold text-white">
+          Telegram
         </a>
       </header>
 
-      <nav className="mt-4 flex gap-2 overflow-x-auto pb-1">
+      <nav className="mt-3 grid grid-cols-3 gap-2">
         {Object.entries(LEAGUES).map(([code, name]) => (
-          <a
-            key={code}
-            href={`/?league=${code}`}
-            aria-current={code === league ? "page" : undefined}
-            className={`shrink-0 rounded-full border border-current/15 px-3 py-2 text-sm font-semibold ${
-              code === league ? "bg-emerald-600 text-white" : ""
-            }`}
-          >
+          <a key={code} href={`/?league=${code}&view=${view}`}
+            className={`${chip} ${code === league ? "bg-emerald-600 text-white" : ""}`}>
             {name}
           </a>
         ))}
       </nav>
 
-      <p className={`mt-4 ${card}`}>
+      <p className="mt-3 text-sm opacity-70">
         {results.length === 0
-          ? "Track record starts after the first predicted matches finish."
-          : `Most likely outcome happened in ${hits} of ${results.length} matches.`}
-      </p>
-      <p className="mt-2 text-xs opacity-60">
-        Times are Kampala time. Experimental means not shown to beat a simple average. Fair odds are
-        1 divided by our probability, not a price anyone offers.
+          ? "Track record starts after the first results."
+          : `Track record: ${hits} of ${results.length} top picks right.`}
       </p>
 
-      <h2 className="mt-6 text-xl font-semibold">Predictions</h2>
       <div className="mt-3 space-y-3">
-        {open.length === 0 && <p className="opacity-60">No open predictions right now.</p>}
-        {open.map((p) => (
-          <article key={p.match_id} className={card}>
-            <p className="text-xs opacity-60">
-              {when(p.kickoff_utc)}
-              {new Date(p.kickoff_utc).getTime() < now && " - awaiting result"}
-              {p.low_data && " - limited data"}
-            </p>
-            <h3 className="font-semibold">
-              {short(p.matches.home_team)} v {short(p.matches.away_team)}
-            </h3>
-            <Outcomes p={p} />
-            <Markets p={p} league={league} />
-          </article>
-        ))}
-      </div>
-
-      {later.length > 0 && (
-        <>
-          <h2 className="mt-6 text-xl font-semibold">Coming up</h2>
-          <p className="text-xs opacity-60">Predictions are published within 2 days of kickoff.</p>
-          <ul className={`mt-3 space-y-2 text-sm ${card}`}>
-            {later.map((f) => (
-              <li key={f.id}>
-                <span className="opacity-60">{when(f.kickoff_utc)}</span>
-                <br />
-                {short(f.home_team)} v {short(f.away_team)}
-              </li>
+        {view === "picks" && (
+          <>
+            {open.length === 0 && (
+              <p className={card}>
+                No open predictions. They appear within 2 days of kickoff.{" "}
+                <a className="font-semibold text-emerald-600" href={`/?league=${league}&view=fixtures`}>See fixtures</a>
+              </p>
+            )}
+            {open.map((p) => (
+              <article key={p.match_id} className={card}>
+                <p className="text-xs opacity-60">
+                  {when(p.kickoff_utc)}
+                  {new Date(p.kickoff_utc).getTime() < now && " - awaiting result"}
+                  {p.low_data && " - limited data"}
+                </p>
+                <h3 className="font-semibold">
+                  {short(p.matches.home_team)} v {short(p.matches.away_team)}
+                </h3>
+                <Outcomes p={p} />
+                <Markets p={p} league={league} />
+              </article>
             ))}
-          </ul>
-        </>
-      )}
+          </>
+        )}
 
-      <h2 className="mt-6 text-xl font-semibold">Results</h2>
-      <div className="mt-3 space-y-3">
-        {results.length === 0 && <p className="opacity-60">No results yet.</p>}
-        {results.slice(0, 20).map((r) => (
-          <article key={r.match_id} className={card}>
-            <p className="text-xs opacity-60">{when(r.kickoff_utc)}</p>
-            <h3 className="font-semibold">
-              {short(r.home_team)} {r.home_goals} - {r.away_goals} {short(r.away_team)}{" "}
-              <span className={r.top_pick_correct ? "text-emerald-600" : "text-red-600"}>
-                {r.top_pick_correct ? "Hit" : "Miss"}
-              </span>
-            </h3>
-            <Outcomes p={r} />
-          </article>
-        ))}
+        {view === "fixtures" && (
+          <>
+            {days.size === 0 && <p className={card}>No more fixtures in the next 7 days.</p>}
+            {[...days].map(([day, items], index) => (
+              <details key={`${league}-${day}`} open={index === 0} className={card}>
+                <summary className="cursor-pointer font-semibold">
+                  {day} <span className="text-sm opacity-60">({items.length})</span>
+                </summary>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {items.map((f) => (
+                    <li key={f.id} className="flex gap-3">
+                      <span className="opacity-60">{when(f.kickoff_utc).slice(-5)}</span>
+                      <span>{short(f.home_team)} v {short(f.away_team)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </>
+        )}
+
+        {view === "results" && (
+          <>
+            {results.length === 0 && <p className={card}>No results yet.</p>}
+            {results.slice(0, 20).map((r) => (
+              <article key={r.match_id} className={card}>
+                <p className="text-xs opacity-60">{when(r.kickoff_utc)}</p>
+                <h3 className="font-semibold">
+                  {short(r.home_team)} {r.home_goals} - {r.away_goals} {short(r.away_team)}{" "}
+                  <span className={r.top_pick_correct ? "text-emerald-600" : "text-red-600"}>
+                    {r.top_pick_correct ? "Hit" : "Miss"}
+                  </span>
+                </h3>
+                <Outcomes p={r} />
+              </article>
+            ))}
+          </>
+        )}
       </div>
 
-      <footer className="mt-8 text-center text-xs opacity-60">
-        18+. Statistical estimates, not betting advice. No outcome is guaranteed.
-      </footer>
+      <details className="mt-6 text-xs opacity-70">
+        <summary className="cursor-pointer">How to read this</summary>
+        <p className="mt-1">
+          Times are Kampala time. Experimental means not shown to beat a simple average. Fair odds are
+          1 divided by our probability, not a price anyone offers.
+        </p>
+      </details>
+      <p className="mt-2 text-xs opacity-60">18+. Statistical estimates, not betting advice. No outcome is guaranteed.</p>
+
+      <nav className="fixed inset-x-0 bottom-0 border-t border-current/10 bg-background pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto grid max-w-xl grid-cols-3">
+          {tabs.map(([key, label]) => (
+            <a key={key} href={`/?league=${league}&view=${key}`}
+              className={`py-4 text-center text-sm font-semibold ${view === key ? "text-emerald-600" : "opacity-60"}`}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
     </main>
   );
 }
