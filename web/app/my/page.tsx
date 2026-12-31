@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
+import Alerts from "./Alerts";
 
 const LEAGUES: Record<string, string> = {
   PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
@@ -89,6 +90,8 @@ export default function MyTeams() {
   }
 
   async function signOut() {
+    const worker = await navigator.serviceWorker?.getRegistration();
+    await (await worker?.pushManager?.getSubscription())?.unsubscribe();
     await db.auth.signOut();
     localStorage.removeItem("teams");
     location.reload();
@@ -113,6 +116,7 @@ export default function MyTeams() {
           <b className="text-emerald-600">Sign in with Google</b> to keep your teams on any phone.
         </button>
       )}
+      {session && <Alerts />}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className={`${card} space-y-2`}>
@@ -157,3 +161,4 @@ export default function MyTeams() {
     </main>
   );
 }
+
