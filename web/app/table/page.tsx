@@ -1,4 +1,4 @@
-type Match = {
+﻿type Match = {
   home_team_id: number; away_team_id: number; home_team: string; away_team: string;
   home_goals: number; away_goals: number;
 };
@@ -17,6 +17,13 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
   );
   if (!response.ok) throw new Error(`Supabase request failed: HTTP ${response.status}`);
   const matches: Match[] = await response.json();
+
+  const extra = await fetch(
+    `${process.env.SUPABASE_URL}/rest/v1/season_forecasts?select=*&competition=eq.${league}&order=expected_points.desc`,
+    { headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY ?? "" }, next: { revalidate: 300 } },
+  );
+  const forecast: { team: string; expected_points: number; title: number; top4: number; relegation: number }[] =
+    extra.ok ? await extra.json() : [];
 
   const rows = new Map<number, { name: string; p: number; w: number; d: number; l: number; gf: number; ga: number }>();
   for (const m of matches) {
@@ -65,6 +72,30 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
           ))}
         </tbody>
       </table>
+      <h2 className="mt-6 text-lg font-semibold">Season forecast <span className="text-xs opacity-60">Experimental</span></h2>
+      <table className="mt-2 w-full text-sm tabular-nums">
+        <thead className="opacity-60">
+          <tr className="text-right">
+            {["Team", "Pts", "Title", "Top 4", "Down"].map((h) => <th key={h} className="pl-2 first:text-left">{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {forecast.map((f) => (
+            <tr key={f.team} className="border-t border-current/10 text-right">
+              <td className="py-2 text-left font-medium">{short(f.team)}</td>
+              <td className="pl-2">{Math.round(f.expected_points)}</td>
+              {[f.title, f.top4, f.relegation].map((v, i) => (
+                <td key={i} className="pl-2">{v > 0 && v < 0.01 ? "<1%" : `${Math.round(v * 100)}%`}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs opacity-60">
+        From 10,000 simulations of the remaining matches, holding team strength fixed. Pts is the
+        average final total. Down means automatic relegation places. Not yet tested on past seasons.
+      </p>
+
       <p className="mt-3 text-xs opacity-60">
         Ordered by points, goal difference, then goals scored. Official tables may differ where a
         league uses other tie-breaks or has deducted points.
@@ -72,3 +103,4 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
     </main>
   );
 }
+
