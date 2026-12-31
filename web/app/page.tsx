@@ -4,6 +4,7 @@ type Teams = { home_team: string; away_team: string };
 type Probs = { p_home: number; p_draw: number; p_away: number };
 type Fixture = Teams & { id: number; kickoff_utc: string };
 type Prediction = Probs & {
+  p_over_3_5: number | null;
   match_id: number;
   kickoff_utc: string;
   low_data: boolean;
@@ -46,13 +47,20 @@ const short = (name: string) => name.replace(/^AFC | A?FC$/g, "");
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
 
-function Calls({ p, home, away }: { p: Probs; home: string; away: string }) {
+function Calls({ p, home, away }: { p: Probs & { p_over_3_5?: number | null }; home: string; away: string }) {
   const best = Math.max(p.p_home, p.p_draw, p.p_away);
   const winner = best === p.p_home ? `${home} win` : best === p.p_away ? `${away} win` : "Draw";
   return (
-    <p className="mt-3 border-t border-current/10 pt-3 font-bold">
-      {best >= 0.5 ? "Prediction" : "Slight lean"}: {winner} ({percent(best)})
-    </p>
+    <div className="mt-3 border-t border-current/10 pt-3">
+      <p className="font-bold">
+        {best >= 0.5 ? "Prediction" : "Slight lean"}: {winner} ({percent(best)})
+      </p>
+      {p.p_over_3_5 != null && (
+        <p className="mt-1 text-sm">
+          Over 3.5 goals: <b>{percent(p.p_over_3_5)}</b> <span className="opacity-60">(new)</span>
+        </p>
+      )}
+    </div>
   );
 }
 

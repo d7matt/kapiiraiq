@@ -20,6 +20,7 @@ def format_message(fixtures, rows):
             f"{kickoff:%a %d %b, %H:%M} (Kampala)\n"
             f"Home {row['p_home']:.0%} | Draw {row['p_draw']:.0%} | Away {row['p_away']:.0%}"
             + ("\nLimited data for this match" if row["low_data"] else "")
+            + (f"\nOver 3.5 goals (new): {row['p_over_3_5']:.0%}" if row.get("p_over_3_5") is not None else "")
         )
     parts.append("18+. Statistical estimates, not betting advice.")
     return "\n\n".join(parts)

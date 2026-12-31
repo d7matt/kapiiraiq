@@ -11,6 +11,7 @@ from supabase import create_client
 from pipeline.history import MatchRecord, load_all_seasons
 from pipeline.model import DixonColesModel
 from pipeline.telegram import format_message, send
+from pipeline.goals import over35_probabilities
 
 XI = 0.005
 MODEL_VERSION = "dc-1"
@@ -99,6 +100,9 @@ def main():
 
     model = DixonColesModel.fit(history, reference_date=now.date(), xi=XI)
     rows = [build_row(f, model) for f in new]
+    pairs = [(TEAM_NAMES[f["home_team_id"]], TEAM_NAMES[f["away_team_id"]]) for f in new]
+    for row, over35 in zip(rows, over35_probabilities(history, now.date(), pairs)):
+        row["p_over_3_5"] = over35
 
     print("\nKickoff (Kampala)   Home  Draw  Away  Fixture")
     for fixture, row in zip(new, rows):
