@@ -3,7 +3,7 @@ export const revalidate = 60;
 type Teams = { home_team: string; away_team: string };
 type Probs = { p_home: number; p_draw: number; p_away: number };
 type Fixture = Teams & { id: number; kickoff_utc: string };
-type Prediction = Probs & Goals & {
+type Prediction = Probs & {
   match_id: number;
   kickoff_utc: string;
   low_data: boolean;
@@ -46,55 +46,13 @@ const short = (name: string) => name.replace(/^AFC | A?FC$/g, "");
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
 
-type Goals = {
-  home_expected_goals: number;
-  away_expected_goals: number;
-  p_over_2_5: number;
-  p_btts: number;
-};
-
-// Total goals follow a Poisson distribution above 3.5: the low-score correction cancels out there.
-function over35(g: Goals) {
-  const mean = g.home_expected_goals + g.away_expected_goals;
-  return 1 - Math.exp(-mean) * (1 + mean + mean ** 2 / 2 + mean ** 3 / 6);
-}
-
-const side = (p: number, yes: string, no: string) =>
-  p >= 0.5 ? `${yes} (${percent(p)})` : `${no} (${percent(1 - p)})`;
-
-function Calls({ p, home, away }: { p: Probs & Goals; home: string; away: string }) {
+function Calls({ p, home, away }: { p: Probs; home: string; away: string }) {
   const best = Math.max(p.p_home, p.p_draw, p.p_away);
   const winner = best === p.p_home ? `${home} win` : best === p.p_away ? `${away} win` : "Draw";
   return (
-    <div className="mt-3 border-t border-current/10 pt-3 text-sm">
-      <p className="text-base font-bold">
-        {best >= 0.5 ? "Prediction" : "Slight lean"}: {winner} ({percent(best)})
-      </p>
-      <p className="mt-1">{side(p.p_over_2_5, "Over 2.5 goals", "Under 2.5 goals")}</p>
-      <p>{side(over35(p), "Over 3.5 goals", "Under 3.5 goals")}</p>
-      <p>{side(p.p_btts, "Both teams score: yes", "Both teams score: no")}</p>
-      <p className="opacity-60">
-        Expected goals {p.home_expected_goals.toFixed(1)} - {p.away_expected_goals.toFixed(1)}
-      </p>
-    </div>
-  );
-}
-
-function GoalChecks({ g, home, away }: { g: Goals; home: number; away: number }) {
-  const checks = [
-    [side(g.p_over_2_5, "Over 2.5", "Under 2.5"), g.p_over_2_5 >= 0.5 === home + away > 2],
-    [side(over35(g), "Over 3.5", "Under 3.5"), over35(g) >= 0.5 === home + away > 3],
-    [side(g.p_btts, "Both score", "Not both score"), g.p_btts >= 0.5 === (home > 0 && away > 0)],
-  ] as const;
-  return (
-    <ul className="mt-2 text-sm">
-      {checks.map(([label, hit]) => (
-        <li key={label} className="flex justify-between">
-          <span>{label}</span>
-          <b className={hit ? "text-emerald-600" : "text-red-600"}>{hit ? "Hit" : "Miss"}</b>
-        </li>
-      ))}
-    </ul>
+    <p className="mt-3 border-t border-current/10 pt-3 font-bold">
+      {best >= 0.5 ? "Prediction" : "Slight lean"}: {winner} ({percent(best)})
+    </p>
   );
 }
 
@@ -159,13 +117,6 @@ export default async function Home() {
     read<Result>("prediction_scores?select=*&order=kickoff_utc.desc&limit=30"),
     read<Totals>("track_record?select=*"),
   ]);
-
-  const past = results.length
-    ? await read<Goals & { match_id: number }>(
-        `predictions?select=*&match_id=in.(${results.map((r) => r.match_id).join(",")})`,
-      )
-    : [];
-  const goals = new Map(past.map((g) => [g.match_id, g]));
 
   const open = predictions.filter((p) => p.matches.status !== "FINISHED");
   const predicted = new Set(predictions.map((p) => p.match_id));
@@ -290,9 +241,6 @@ export default async function Home() {
                     </div>
                     <p className="mt-1 text-xs opacity-60">Predicted before kickoff:</p>
                     <Bar p_home={r.p_home} p_draw={r.p_draw} p_away={r.p_away} />
-                    {goals.has(r.match_id) && (
-                      <GoalChecks g={goals.get(r.match_id)!} home={r.home_goals} away={r.away_goals} />
-                    )}
                   </article>
                 ))}
               </div>
