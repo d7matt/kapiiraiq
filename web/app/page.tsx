@@ -171,6 +171,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           : `Track record: ${hits} of ${results.length} top picks right.`}
       </p>
 
+      <a href={`/table?league=${league}`} className="mt-1 inline-block text-sm font-semibold text-emerald-600">League table &rarr;</a>
+
       <div className="mt-3 space-y-3">
         {view === "picks" && (
           <>
@@ -260,4 +262,5 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
 
