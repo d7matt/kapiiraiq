@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,7 +9,7 @@ from supabase import create_client, Client
 FOOTBALL_DATA_URL = "https://api.football-data.org/v4/competitions/PL/matches"
 
 
-def main():
+def main(FOOTBALL_DATA_URL=FOOTBALL_DATA_URL):
     # Load .env explicitly from the repository root
     repo_root = Path(__file__).resolve().parent.parent
     env_path = repo_root / ".env"
@@ -95,6 +95,6 @@ def main():
     saved_count = len(res.data) if hasattr(res, "data") and res.data is not None else len(records)
     print(f"Successfully saved {saved_count} matches to Supabase matches table.")
 
-
 if __name__ == "__main__":
-    main()
+    for code in ["PL", "PD", "SA", "BL1", "FL1"]:
+        main(f"https://api.football-data.org/v4/competitions/{code}/matches")

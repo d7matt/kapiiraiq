@@ -1,4 +1,4 @@
-"""Post predictions to Telegram. Run directly to send a test message."""
+﻿"""Post predictions to Telegram. Run directly to send a test message."""
 import html
 import os
 import sys
@@ -11,8 +11,8 @@ from dotenv import load_dotenv
 KAMPALA = timezone(timedelta(hours=3))
 
 
-def format_message(fixtures, rows):
-    parts = ["<b>KapiiraIQ predictions</b>"]
+def format_message(fixtures, rows, league="Premier League"):
+    parts = [f"<b>KapiiraIQ: {league}</b>"]
     for fixture, row in zip(fixtures, rows):
         kickoff = datetime.fromisoformat(fixture["kickoff_utc"]).astimezone(KAMPALA)
         parts.append(
@@ -47,3 +47,4 @@ def send(text):
 if __name__ == "__main__":
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     send("KapiiraIQ test message. Daily predictions will appear here.")
+
