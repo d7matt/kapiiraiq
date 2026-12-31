@@ -1,4 +1,4 @@
-﻿"""Post predictions to Telegram. Run directly to send a test message."""
+"""Post predictions to Telegram. Run directly to send a test message."""
 import html
 import os
 import sys
@@ -11,6 +11,13 @@ from dotenv import load_dotenv
 KAMPALA = timezone(timedelta(hours=3))
 
 
+def goal_calls(row):
+    over, both = row["p_over_2_5"], row["p_btts"]
+    goals = f"Over 2.5 goals ({over:.0%})" if over >= 0.5 else f"Under 2.5 goals ({1 - over:.0%})"
+    score = f"yes ({both:.0%})" if both >= 0.5 else f"no ({1 - both:.0%})"
+    return f"{goals}\nBoth teams score: {score}"
+
+
 def format_message(fixtures, rows):
     parts = ["<b>KapiiraIQ predictions</b>"]
     for fixture, row in zip(fixtures, rows):
@@ -18,7 +25,8 @@ def format_message(fixtures, rows):
         parts.append(
             f"<b>{html.escape(fixture['home_team'])} v {html.escape(fixture['away_team'])}</b>\n"
             f"{kickoff:%a %d %b, %H:%M} (Kampala)\n"
-            f"Home {row['p_home']:.0%} | Draw {row['p_draw']:.0%} | Away {row['p_away']:.0%}"
+            f"Home {row['p_home']:.0%} | Draw {row['p_draw']:.0%} | Away {row['p_away']:.0%}\n"
+            + goal_calls(row)
             + ("\nLimited data for this match" if row["low_data"] else "")
         )
     parts.append("18+. Statistical estimates, not betting advice.")
