@@ -158,6 +158,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
       <a href="/play" className="mt-3 block rounded-xl bg-emerald-600 py-2 text-center text-sm font-semibold text-white">Beat the Model</a>
 
+      <a href="/my" className="mt-2 block rounded-xl border border-emerald-600 py-2 text-center text-sm font-semibold text-emerald-600">My Team</a>
+
       <nav className="mt-3 grid grid-cols-3 gap-2">
         {Object.entries(LEAGUES).map(([code, name]) => (
           <a key={code} href={`/?league=${code}&view=${view}`}
@@ -264,6 +266,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
 
 
 
