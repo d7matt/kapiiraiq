@@ -1,4 +1,4 @@
-export const revalidate = 60;
+﻿export const revalidate = 60;
 
 const LEAGUES: Record<string, string> = {
   PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
@@ -171,7 +171,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           : `Track record: ${hits} of ${results.length} top picks right.`}
       </p>
 
-      {league !== "CL" && (<a href={`/table?league=${league}`} className="mt-1 inline-block text-sm font-semibold text-emerald-600">League table &rarr;</a>)}
+      <a href={`/table?league=${league}`} className="mt-1 inline-block text-sm font-semibold text-emerald-600">League table &rarr;</a>
 
       <div className="mt-3 space-y-3">
         {view === "picks" && (
@@ -262,5 +262,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
 
 

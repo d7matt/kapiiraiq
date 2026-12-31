@@ -4,7 +4,7 @@
 };
 
 const LEAGUES: Record<string, string> = {
-  PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
+  PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
 };
 const short = (name: string) => name.replace(/^AFC | A?FC$| CF$/g, "");
 
@@ -12,7 +12,7 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
   const asked = (await searchParams).league ?? "PL";
   const league = asked in LEAGUES ? asked : "PL";
   const response = await fetch(
-    `${process.env.SUPABASE_URL}/rest/v1/matches?select=*&competition=eq.${league}&status=eq.FINISHED`,
+    `${process.env.SUPABASE_URL}/rest/v1/matches?select=*&competition=eq.${league}&status=eq.FINISHED${league === "CL" ? "&kickoff_utc=lt.2027-02-01" : ""}`,
     { headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY ?? "" }, next: { revalidate: 300 } },
   );
   if (!response.ok) throw new Error(`Supabase request failed: HTTP ${response.status}`);
@@ -60,7 +60,7 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
         <tbody>
           {table.map((r, i) => (
             <tr key={r.name} className="border-t border-current/10 text-right">
-              <td className="py-2 text-left opacity-60">{i + 1}</td>
+              <td className={`py-2 text-left ${league !== "CL" ? "opacity-60" : i < 8 ? "font-bold text-emerald-600" : i < 24 ? "font-bold text-amber-600" : "text-red-600"}`}>{i + 1}</td>
               <td className="text-left font-medium">{short(r.name)}</td>
               <td className="pl-2">{r.p}</td>
               <td className="pl-2">{r.w}</td>
@@ -72,7 +72,7 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
           ))}
         </tbody>
       </table>
-      <h2 className="mt-6 text-lg font-semibold">Season forecast <span className="text-xs opacity-60">Experimental</span></h2>
+      {forecast.length > 0 && (<><h2 className="mt-6 text-lg font-semibold">Season forecast <span className="text-xs opacity-60">Experimental</span></h2>
       <table className="mt-2 w-full text-sm tabular-nums">
         <thead className="opacity-60">
           <tr className="text-right">
@@ -96,6 +96,14 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
         average final total. Down means automatic relegation places. Not yet tested on past seasons.
       </p>
 
+      </>)}
+      {league === "CL" && (
+        <p className="mt-3 text-xs">
+          <span className="text-emerald-600">1-8: last 16</span> &middot;{" "}
+          <span className="text-amber-600">9-24: play-offs</span> &middot;{" "}
+          <span className="text-red-600">25-36: out</span>
+        </p>
+      )}
       <p className="mt-3 text-xs opacity-60">
         Ordered by points, goal difference, then goals scored. Official tables may differ where a
         league uses other tie-breaks or has deducted points.
@@ -103,4 +111,5 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
     </main>
   );
 }
+
 
