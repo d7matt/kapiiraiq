@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 
 type Match = {
   id: number; competition: string; kickoff_utc: string; status: string;
@@ -65,6 +65,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     `matches?select=*&competition=eq.${match.competition}&status=eq.FINISHED&order=kickoff_utc`,
   );
 
+  const [prediction] = await read<{ p_home: number; p_draw: number; p_away: number }>(
+    `predictions?select=p_home,p_draw,p_away&match_id=eq.${id}`,
+  );
   const standings = table(played);
   const teams = [
     [match.home_team_id, short(match.home_team)],
@@ -90,6 +93,24 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       {match.status === "FINISHED" && (
         <p className="text-xl font-bold">{match.home_goals} - {match.away_goals}</p>
       )}
+
+      <section className={card}>
+        <h2 className="font-semibold">Prediction</h2>
+        {prediction ? (
+          <dl className="mt-2 grid grid-cols-3 text-center">
+            {([[home.name, prediction.p_home], ["Draw", prediction.p_draw], [away.name, prediction.p_away]] as const).map(
+              ([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs opacity-70">{label}</dt>
+                  <dd className="text-xl font-bold">{Math.round(value * 100)}%</dd>
+                </div>
+              ),
+            )}
+          </dl>
+        ) : (
+          <p className="mt-1 text-sm">Published within 2 days of kickoff.</p>
+        )}
+      </section>
 
       <section className={card}>
         <h2 className="font-semibold">In numbers</h2>
@@ -144,3 +165,4 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     </main>
   );
 }
+
