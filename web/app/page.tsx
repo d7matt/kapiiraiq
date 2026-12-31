@@ -1,4 +1,4 @@
-export const revalidate = 60;
+﻿export const revalidate = 60;
 
 const LEAGUES: Record<string, string> = {
   PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
@@ -192,6 +192,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
                 </h3>
                 <Outcomes p={p} />
                 <Markets p={p} league={league} />
+                <a href={`/match/${p.match_id}`} className="mt-2 block text-sm font-semibold text-emerald-600">Match details</a>
               </article>
             ))}
           </>
@@ -209,7 +210,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
                   {items.map((f) => (
                     <li key={f.id} className="flex gap-3">
                       <span className="opacity-60">{when(f.kickoff_utc).slice(-5)}</span>
-                      <span>{short(f.home_team)} v {short(f.away_team)}</span>
+                      <a className="underline" href={`/match/${f.id}`}>{short(f.home_team)} v {short(f.away_team)}</a>
                     </li>
                   ))}
                 </ul>
@@ -259,3 +260,4 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
