@@ -1,4 +1,5 @@
-﻿import AccountButton from "./AccountButton";
+﻿import { T, LangToggle } from "./i18n";
+import AccountButton from "./AccountButton";
 export const revalidate = 60;
 
 const LEAGUES: Record<string, string> = {
@@ -62,7 +63,7 @@ function Outcomes({ p }: { p: Probs }) {
           key={label}
           className={`rounded-xl py-2 ${value === best ? "bg-emerald-600 text-white" : "bg-current/5"}`}
         >
-          <dt className="text-xs opacity-80">{label}</dt>
+          <dt className="text-xs opacity-80"><T k={label} /></dt>
           <dd className="text-lg font-bold">{percent(value)}</dd>
         </div>
       ))}
@@ -100,7 +101,7 @@ function Markets({ p, league }: { p: Prediction; league: string }) {
   ];
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer font-semibold text-emerald-600">All markets</summary>
+      <summary className="cursor-pointer font-semibold text-emerald-600"><T k="All markets" /></summary>
       <ul className="mt-2">
         {rows.map(([label, value, market]) =>
           value == null ? null : <Row key={label} label={label} value={value} tested={tested(market)} />,
@@ -143,7 +144,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     const day = when(f.kickoff_utc).replace(/,? \d\d:\d\d$/, "");
     days.set(day, [...(days.get(day) ?? []), f]);
   }
-  const tabs = [["picks", "Predictions"], ["fixtures", "Fixtures"], ["results", "Results"]];
+  const tabs = [["picks", <T key="p" k="Predictions" />], ["fixtures", <T key="f" k="Fixtures" />], ["results", <T key="r" k="Results" />]] as const;
   const chip = "rounded-xl border border-current/15 px-1 py-2 text-center text-sm font-semibold";
 
   return (
@@ -152,15 +153,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <h1 className="text-2xl font-bold">
           Kapiira<span className="text-emerald-500">IQ</span>
         </h1>
-        <span className="ml-auto"><AccountButton /></span>
+        <span className="ml-auto"><LangToggle /></span>
+        <AccountButton />
         <a href="https://t.me/kapiiraiq" className="rounded-full bg-sky-600 px-3 py-1.5 text-sm font-semibold text-white">
           Telegram
         </a>
       </header>
 
-      <a href="/play" className="mt-3 block rounded-xl bg-emerald-600 py-2 text-center text-sm font-semibold text-white">Beat the Model</a>
+      <a href="/play" className="mt-3 block rounded-xl bg-emerald-600 py-2 text-center text-sm font-semibold text-white"><T k="Beat the Model" /></a>
 
-      <a href="/my" className="mt-2 block rounded-xl border border-emerald-600 py-2 text-center text-sm font-semibold text-emerald-600">My Teams</a>
+      <a href="/my" className="mt-2 block rounded-xl border border-emerald-600 py-2 text-center text-sm font-semibold text-emerald-600"><T k="My Teams" /></a>
 
       <nav className="mt-3 grid grid-cols-3 gap-2">
         {Object.entries(LEAGUES).map(([code, name]) => (
@@ -253,7 +255,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           1 divided by our probability, not a price anyone offers.
         </p>
       </details>
-      <p className="mt-2 text-xs opacity-60">18+. Statistical estimates, not betting advice. No outcome is guaranteed.</p>
+      <p className="mt-2 text-xs opacity-60"><T k="disclaimer" /></p>
 
       <nav className="fixed inset-x-0 bottom-0 border-t border-current/10 bg-background pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto grid max-w-xl grid-cols-3">
@@ -268,6 +270,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
 
 
 
