@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,7 +62,11 @@ def main(FOOTBALL_DATA_URL=FOOTBALL_DATA_URL):
     for match in raw_matches:
         home_team = match.get("homeTeam", {})
         away_team = match.get("awayTeam", {})
-        score_fulltime = match.get("score", {}).get("fullTime", {})
+        if not home_team.get("id") or not away_team.get("id"):
+            continue  # knockout places not yet decided
+        score = match.get("score", {})
+        key = "fullTime" if score.get("duration", "REGULAR") == "REGULAR" else "regularTime"
+        score_fulltime = score.get(key) or {}
 
         record = {
             "id": match["id"],
@@ -96,5 +100,5 @@ def main(FOOTBALL_DATA_URL=FOOTBALL_DATA_URL):
     print(f"Successfully saved {saved_count} matches to Supabase matches table.")
 
 if __name__ == "__main__":
-    for code in ["PL", "PD", "SA", "BL1", "FL1"]:
+    for code in ["PL", "PD", "SA", "BL1", "FL1", "CL"]:
         main(f"https://api.football-data.org/v4/competitions/{code}/matches")

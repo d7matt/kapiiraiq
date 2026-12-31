@@ -1,4 +1,4 @@
-﻿"""Predict upcoming fixtures. Prints only, unless run with --save."""
+"""Predict upcoming fixtures. Prints only, unless run with --save."""
 import math
 import os
 import sys
@@ -14,6 +14,7 @@ from pipeline.leagues import LEAGUES, TEAM_NAMES, load_history
 from pipeline.model import DixonColesModel
 from pipeline.telegram import format_message, send
 from pipeline.goals import over35_probabilities
+from pipeline.cl import run_cl
 
 XI = 0.005
 MODEL_VERSION = "dc-1"
@@ -130,6 +131,11 @@ def main():
         except (Exception, SystemExit) as err:
             print(f"ERROR in {code}: {err}")
             failed.append(code)
+    try:
+        run_cl(db, save, now, DAYS_AHEAD)
+    except (Exception, SystemExit) as err:
+        print(f"ERROR in CL: {err}")
+        failed.append("CL")
     if not save:
         print("\nDry run: nothing saved.")
     if failed:
