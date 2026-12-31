@@ -1,4 +1,5 @@
-﻿export const revalidate = 60;
+﻿import AccountButton from "./AccountButton";
+export const revalidate = 60;
 
 const LEAGUES: Record<string, string> = {
   PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
@@ -151,6 +152,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <h1 className="text-2xl font-bold">
           Kapiira<span className="text-emerald-500">IQ</span>
         </h1>
+        <span className="ml-auto"><AccountButton /></span>
         <a href="https://t.me/kapiiraiq" className="rounded-full bg-sky-600 px-3 py-1.5 text-sm font-semibold text-white">
           Telegram
         </a>
@@ -158,7 +160,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
       <a href="/play" className="mt-3 block rounded-xl bg-emerald-600 py-2 text-center text-sm font-semibold text-white">Beat the Model</a>
 
-      <a href="/my" className="mt-2 block rounded-xl border border-emerald-600 py-2 text-center text-sm font-semibold text-emerald-600">My Team</a>
+      <a href="/my" className="mt-2 block rounded-xl border border-emerald-600 py-2 text-center text-sm font-semibold text-emerald-600">My Teams</a>
 
       <nav className="mt-3 grid grid-cols-3 gap-2">
         {Object.entries(LEAGUES).map(([code, name]) => (
@@ -266,6 +268,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
 
 
 
