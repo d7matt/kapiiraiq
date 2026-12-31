@@ -1,5 +1,6 @@
-﻿export const revalidate = 300;
+export const revalidate = 60;
 
+type Fixture = { id: number; kickoff_utc: string; home_team: string; away_team: string };
 type Prediction = {
   match_id: number;
   kickoff_utc: string;
@@ -7,10 +8,21 @@ type Prediction = {
   p_draw: number;
   p_away: number;
   low_data: boolean;
-  matches: { home_team: string; away_team: string };
+  matches: { home_team: string; away_team: string; status: string };
 };
-
-type Record_ = { model_version: string; matches: number; top_picks_correct: number };
+type Result = {
+  match_id: number;
+  kickoff_utc: string;
+  home_team: string;
+  away_team: string;
+  home_goals: number;
+  away_goals: number;
+  p_home: number;
+  p_draw: number;
+  p_away: number;
+  top_pick_correct: boolean;
+};
+type Totals = { model_version: string; matches: number; top_picks_correct: number };
 
 async function read<T>(query: string): Promise<T[]> {
   const url = process.env.SUPABASE_URL;
@@ -34,57 +46,112 @@ const kickoff = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 
+const when = (iso: string) => kickoff.format(new Date(iso));
 const percent = (value: number) => `${Math.round(value * 100)}%`;
+const card = "rounded-xl border border-current/15 p-4";
+
+function topPick(r: Result) {
+  const best = Math.max(r.p_home, r.p_draw, r.p_away);
+  const label = best === r.p_home ? "Home win" : best === r.p_away ? "Away win" : "Draw";
+  return `${label} (${percent(best)})`;
+}
 
 export default async function Home() {
-  // Keep matches in the list for three hours after kickoff.
-  const since = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
-  const [predictions, record] = await Promise.all([
+  const now = Date.now();
+  const iso = (hours: number) => new Date(now + hours * 3600000).toISOString();
+
+  const [predictions, fixtures, results, totals] = await Promise.all([
     read<Prediction>(
-      `predictions?select=*,matches(home_team,away_team)&kickoff_utc=gt.${since}&order=kickoff_utc`,
+      `predictions?select=*,matches(home_team,away_team,status)&kickoff_utc=gt.${iso(-48)}&order=kickoff_utc`,
     ),
-    read<Record_>("track_record?select=*"),
+    read<Fixture>(
+      `matches?select=id,kickoff_utc,home_team,away_team&status=in.(SCHEDULED,TIMED)` +
+        `&kickoff_utc=gt.${iso(0)}&kickoff_utc=lt.${iso(24 * 7)}&order=kickoff_utc`,
+    ),
+    read<Result>("prediction_scores?select=*&order=kickoff_utc.desc&limit=30"),
+    read<Totals>("track_record?select=*"),
   ]);
+
+  const open = predictions.filter((p) => p.matches.status !== "FINISHED");
+  const predicted = new Set(predictions.map((p) => p.match_id));
+  const later = fixtures.filter((f) => !predicted.has(f.id));
+  const played = totals.reduce((sum, t) => sum + t.matches, 0);
+  const hits = totals.reduce((sum, t) => sum + t.top_picks_correct, 0);
 
   return (
     <main className="mx-auto max-w-xl px-4 py-8">
       <h1 className="text-3xl font-bold">KapiiraIQ</h1>
       <p className="mt-1 opacity-70">Premier League probabilities. Times are Kampala time.</p>
 
-      <section className="mt-6 rounded-xl border border-current/15 p-4">
+      <section className={`mt-6 ${card}`}>
         <h2 className="font-semibold">Track record</h2>
-        {record.length === 0 ? (
+        {played === 0 ? (
           <p className="mt-1 text-sm opacity-70">No finished predictions yet.</p>
         ) : (
-          record.map((row) => (
-            <p key={row.model_version} className="mt-1 text-sm">
-              Most likely outcome happened in {row.top_picks_correct} of {row.matches} matches.
+          <>
+            <p className="mt-1 text-3xl font-bold">
+              {hits} of {played}
             </p>
-          ))
+            <p className="text-sm opacity-70">
+              matches where the most likely outcome happened. A small sample says little.
+            </p>
+          </>
         )}
       </section>
 
-      <section className="mt-6 space-y-3">
-        {predictions.length === 0 && <p>No upcoming predictions yet. Check back later.</p>}
-        {predictions.map((p) => (
-          <article key={p.match_id} className="rounded-xl border border-current/15 p-4">
-            <p className="text-sm opacity-70">{kickoff.format(new Date(p.kickoff_utc))}</p>
+      <h2 className="mt-8 text-xl font-semibold">Predictions</h2>
+      <section className="mt-3 space-y-3">
+        {open.length === 0 && <p className="opacity-70">No open predictions right now.</p>}
+        {open.map((p) => (
+          <article key={p.match_id} className={card}>
+            <p className="text-sm opacity-70">
+              {when(p.kickoff_utc)}
+              {new Date(p.kickoff_utc).getTime() < now && " - awaiting result"}
+            </p>
             <h3 className="font-semibold">
               {p.matches.home_team} v {p.matches.away_team}
             </h3>
-            <dl className="mt-3 grid grid-cols-3 text-center">
-              {[
-                ["Home", p.p_home],
-                ["Draw", p.p_draw],
-                ["Away", p.p_away],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs opacity-70">{label}</dt>
-                  <dd className="text-xl font-bold">{percent(value as number)}</dd>
-                </div>
-              ))}
-            </dl>
-            {p.low_data && <p className="mt-2 text-xs opacity-70">Limited data for this match.</p>}
+            <p className="mt-2 text-lg">
+              Home <b>{percent(p.p_home)}</b> &middot; Draw <b>{percent(p.p_draw)}</b> &middot; Away{" "}
+              <b>{percent(p.p_away)}</b>
+            </p>
+            {p.low_data && <p className="mt-1 text-xs opacity-70">Limited data for this match.</p>}
+          </article>
+        ))}
+      </section>
+
+      {later.length > 0 && (
+        <>
+          <h2 className="mt-8 text-xl font-semibold">Coming up</h2>
+          <p className="text-sm opacity-70">Predictions are published within 2 days of kickoff.</p>
+          <ul className="mt-3 space-y-2">
+            {later.map((f) => (
+              <li key={f.id} className={card}>
+                <p className="text-sm opacity-70">{when(f.kickoff_utc)}</p>
+                <p>
+                  {f.home_team} v {f.away_team}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h2 className="mt-8 text-xl font-semibold">Results</h2>
+      <section className="mt-3 space-y-3">
+        {results.length === 0 && <p className="opacity-70">No results yet.</p>}
+        {results.map((r) => (
+          <article key={r.match_id} className={card}>
+            <p className="text-sm opacity-70">{when(r.kickoff_utc)}</p>
+            <h3 className="font-semibold">
+              {r.home_team} {r.home_goals} - {r.away_goals} {r.away_team}
+            </h3>
+            <p className="mt-1 text-sm">
+              Most likely: {topPick(r)}{" "}
+              <span className={r.top_pick_correct ? "text-emerald-600" : "text-red-600"}>
+                {r.top_pick_correct ? "Hit" : "Miss"}
+              </span>
+            </p>
           </article>
         ))}
       </section>

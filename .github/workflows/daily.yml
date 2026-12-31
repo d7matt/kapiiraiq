@@ -2,7 +2,7 @@ name: Daily predictions
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # 05:17 UTC = 08:17 Kampala
+    - cron: "7,37 * * * *"   # every 30 minutes
   workflow_dispatch:
     inputs:
       save:
