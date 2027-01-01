@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { read } from "@/lib/preview";
 
 export const metadata: Metadata = {
   title: "Cranes Hub: Uganda and AFCON 2027",
   description: "Uganda Cranes qualifying table, recent results, March 2027 fixtures and early model estimates.",
+};
+
+type Locked = {
+  home_team: string; away_team: string; created_at: string; p_home: number; p_draw: number; p_away: number;
 };
 
 // Typed in by hand. Results to 17 November 2026; estimates made on 1 January 2027.
@@ -20,7 +25,9 @@ const RESULTS = [
   ["24 Sep 2026", "Tunisia 1 - 1 Uganda", "AFCON qualifier"],
 ];
 
-export default function Cranes() {
+export default async function Cranes() {
+  // If the table cannot be read, the page still shows the early estimates.
+  const locked = await read<Locked>("cranes_predictions?select=*").catch(() => []);
   const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
@@ -31,23 +38,29 @@ export default function Cranes() {
       </p>
 
       <h2 className="pt-2 font-semibold">Next matches</h2>
-      {NEXT.map((m) => (
+      {NEXT.map((m) => {
+        const p = locked.find((l) => l.home_team === m.home && l.away_team === m.away);
+        const chances = p ? [p.p_home, p.p_draw, p.p_away].map((v) => Math.round(v * 100)) : m.chances;
+        return (
         <section key={m.date} className={card}>
-          <p className="text-xs opacity-60">{m.date} (date may change) &middot; <span className="text-amber-600">Early estimate, Experimental</span></p>
+          <p className="text-xs opacity-60">{m.date} (date may change) &middot; <span className="text-amber-600">
+            {p ? `Locked ${new Date(p.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Kampala", day: "numeric", month: "short" })}` : "Early estimate"}, Experimental
+          </span></p>
           <p className="font-semibold">{m.home} v {m.away}</p>
           <dl className="mt-2 grid grid-cols-3 text-center">
             {[m.home, "Draw", m.away].map((label, i) => (
               <div key={label}>
                 <dt className="text-xs opacity-70">{label}</dt>
-                <dd className="text-xl font-bold">{m.chances[i]}%</dd>
+                <dd className="text-xl font-bold">{chances[i]}%</dd>
               </div>
             ))}
           </dl>
         </section>
-      ))}
+        );
+      })}
       <p className="text-xs opacity-60">
-        Made on 1 January 2027 from past results only. They know nothing about squads or injuries, are not locked
-        predictions and are not counted in the track record. This model has been tested on AFCON finals, not on qualifiers.
+        Early estimates were made on 1 January 2027. The official prediction is locked 2 days before kickoff.
+        Both use past results only, not squads or injuries, and are not yet counted in the track record. This model has been tested on AFCON finals, not on qualifiers.
       </p>
 
       <section className={card}>
