@@ -173,7 +173,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
       <a href="/preview" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Match previews &rarr;</a>
 
-      <a href="/tools" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Filters and calculator &rarr;</a>
+      <a href="/tools" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Match filters &rarr;</a>
 
       <DateStrip />
 
@@ -216,7 +216,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
                 </h3>
                 <Outcomes p={p} />
                 <Markets p={p} league={league} />
-                <a href={`/match/${p.match_id}`} className="mt-2 block text-sm font-semibold text-emerald-600">Match details</a>
+                <div className="mt-2 flex justify-between text-sm font-semibold text-emerald-600">
+                  <a href={`/match/${p.match_id}`}>Match details</a>
+                  <a href={`/match/${p.match_id}#share`}>Share card</a>
+                </div>
               </article>
             ))}
           </>
@@ -256,6 +259,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
                   </span>
                 </h3>
                 <Outcomes p={r} />
+                <a href={`/match/${r.match_id}#share`} className="mt-2 block text-sm font-semibold text-emerald-600">Share card</a>
               </article>
             ))}
           </>

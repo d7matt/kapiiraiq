@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Filters and calculator",
+  title: "Match filters",
   description: "Filter upcoming matches by market and probability.",
 };
 

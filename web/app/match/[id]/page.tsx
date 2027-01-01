@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { T } from "../../i18n";
+import ShareCard from "../../ShareCard";
 
 type Match = {
   id: number; competition: string; kickoff_utc: string; status: string;
@@ -64,7 +65,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const [match] = await read<Match>(`matches?select=*&id=eq.${id}`);
   if (!match) notFound();
   const name = `${short(match.home_team)} v ${short(match.away_team)}`;
-  return { title: `${name} stats and prediction`, description: `${name}: probabilities, form, table position and recent results.` };
+  const [published] = await read<{ match_id: number }>(`predictions?select=match_id&match_id=eq.${id}`);
+  const title = `${name} stats and prediction`;
+  const description = `${name}: probabilities, form, table position and recent results.`;
+  return published
+    ? { title, description, openGraph: { title, description, images: [`/card/match/${id}`] } }
+    : { title, description };
 }
 
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
@@ -122,6 +128,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           <p className="mt-1 text-sm">Published within 2 days of kickoff.</p>
         )}
       </section>
+
+      {prediction && (
+        <ShareCard src={`/card/match/${match.id}`} text={`${home.name} v ${away.name} on KapiiraIQ: https://kapiiraiq.vercel.app/match/${match.id}`} />
+      )}
 
       <section className={card}>
         <h2 className="font-semibold">In numbers</h2>

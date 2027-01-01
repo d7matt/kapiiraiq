@@ -16,7 +16,7 @@ type Row = {
   p_over_1_5: number | null; p_over_2_5: number; p_btts: number;
   matches: { competition: string; home_team: string; away_team: string };
 };
-type Pick = { id: number; label: string; market: string; value: number; tested: boolean; row: Row };
+type Found = { id: number; value: number; tested: boolean; row: Row };
 
 const MARKETS: [string, string, string, (r: Row) => number | null][] = [
   ["home", "Home win", "result", (r) => r.p_home],
@@ -38,7 +38,6 @@ export default function Tools() {
   const [market, setMarket] = useState("home");
   const [min, setMin] = useState(0.5);
   const [testedOnly, setTestedOnly] = useState(true);
-  const [slip, setSlip] = useState<Pick[]>([]);
 
   useEffect(() => {
     db.from("predictions").select("*,matches!inner(competition,home_team,away_team)")
@@ -49,23 +48,16 @@ export default function Tools() {
       });
   }, []);
 
-  const [, label, group, get] = MARKETS.find((m) => m[0] === market)!;
-  const found: Pick[] = rows
+  const [, , group, get] = MARKETS.find((m) => m[0] === market)!;
+  const found: Found[] = rows
     .filter((r) => !league || r.matches.competition === league)
     .map((row) => ({
-      id: row.match_id, label, market, value: get(row) ?? -1, row,
+      id: row.match_id, value: get(row) ?? -1, row,
       tested: TESTED[row.matches.competition]?.includes(group) ?? false,
     }))
     .filter((p) => p.value >= min && (!testedOnly || p.tested))
     .sort((a, b) => b.value - a.value);
 
-  // One selection per match: outcomes of the same match are not independent.
-  function toggle(pick: Pick) {
-    const same = slip.find((s) => s.id === pick.id && s.market === pick.market);
-    setSlip(same ? slip.filter((s) => s !== same) : [...slip.filter((s) => s.id !== pick.id), pick]);
-  }
-
-  const combined = slip.reduce((total, s) => total * s.value, 1);
   const name = (r: Row) => `${r.matches.home_team} v ${r.matches.away_team}`;
   const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
   const field = "w-full rounded-lg border border-current/20 bg-background p-2 text-sm";
@@ -73,7 +65,7 @@ export default function Tools() {
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5">
       <a href="/" className="text-sm font-semibold text-emerald-600">&larr; Back</a>
-      <h1 className="text-2xl font-bold">Filters and calculator</h1>
+      <h1 className="text-2xl font-bold">Match filters</h1>
       <div className="grid grid-cols-2 gap-2">
         <select className={field} value={league} onChange={(e) => setLeague(e.target.value)}>
           <option value="">All leagues</option>
@@ -91,41 +83,20 @@ export default function Tools() {
         </label>
       </div>
 
-      {slip.length > 0 && (
-        <section className={`${card} border-emerald-600`}>
-          <h2 className="font-semibold">Chance that all {slip.length} happen: {percent(combined)}</h2>
-          <p className="text-sm opacity-70">
-            Fair odds {(1 / combined).toFixed(2)}. Each added match lowers the chance. Assumes matches are independent.
-          </p>
-          {slip.map((s) => (
-            <p key={s.id} className="mt-1 flex justify-between gap-2 text-sm">
-              <span>{name(s.row)}: {s.label} ({percent(s.value)}){!s.tested && " - experimental"}</span>
-              <button className="underline" onClick={() => toggle(s)}>Remove</button>
-            </p>
-          ))}
-        </section>
-      )}
-
       {(state || found.length === 0) && (
         <p className={card}>{state || "No matches fit. Lower the percentage or untick Tested only."}</p>
       )}
-      {found.map((p) => {
-        const added = slip.some((s) => s.id === p.id && s.market === p.market);
-        return (
-          <div key={p.id} className={`${card} flex items-center justify-between gap-3`}>
-            <a href={`/match/${p.id}`}>
-              <p className="text-sm font-semibold">{name(p.row)}</p>
-              <p className="text-xs opacity-60">
-                {LEAGUES[p.row.matches.competition]} - {p.tested ? "Tested" : "Experimental"}
-              </p>
-            </a>
-            <button onClick={() => toggle(p)}
-              className={`shrink-0 rounded-xl px-3 py-2 text-sm font-bold ${added ? "bg-emerald-600 text-white" : "bg-current/10"}`}>
-              {percent(p.value)} {added ? "Added" : "+"}
-            </button>
+      {found.map((p) => (
+        <a key={p.id} href={`/match/${p.id}`} className={`${card} flex items-center justify-between gap-3`}>
+          <div>
+            <p className="text-sm font-semibold">{name(p.row)}</p>
+            <p className="text-xs opacity-60">
+              {LEAGUES[p.row.matches.competition]} - {p.tested ? "Tested" : "Experimental"}
+            </p>
           </div>
-        );
-      })}
+          <b className="shrink-0 text-sm">{percent(p.value)}</b>
+        </a>
+      ))}
       <p className="text-xs opacity-60">18+. Statistical estimates, not betting advice. No outcome is guaranteed.</p>
     </main>
   );

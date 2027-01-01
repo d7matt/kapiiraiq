@@ -1,15 +1,17 @@
-﻿"use client";
+"use client";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { LangToggle } from "../i18n";
 import Recap from "./Recap";
+import ShareCard from "../ShareCard";
 
 type Stats = { played: number; points: number; model_points: number };
 
 export default function Profile() {
   const [session, setSession] = useState<Session | null>(null);
   const [nickname, setNickname] = useState("");
+  const [saved, setSaved] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
   const [message, setMessage] = useState("");
   const [note, setNote] = useState("");
@@ -22,6 +24,7 @@ export default function Profile() {
       const me = await db.from("players").select("nickname").eq("user_id", data.session.user.id).maybeSingle();
       if (!me.data) return;
       setNickname(me.data.nickname);
+      setSaved(me.data.nickname);
       const row = await db.from("leaderboard").select("*").eq("nickname", me.data.nickname).maybeSingle();
       setStats(row.data);
     });
@@ -34,6 +37,7 @@ export default function Profile() {
     const { error } = existing.data
       ? await db.from("players").update({ nickname: name }).eq("user_id", id)
       : await db.from("players").insert({ nickname: name });
+    if (!error) setSaved(name);
     setNote(error ? "Use 3-20 letters, numbers or spaces. The name may be taken." : "Nickname saved.");
   }
 
@@ -107,6 +111,8 @@ export default function Profile() {
                   href={`https://wa.me/?text=${encodeURIComponent(`I have ${stats.points} points against the KapiiraIQ model. Can you beat me? https://kapiiraiq.vercel.app/play`)}`}>
                   Challenge a friend on WhatsApp &rarr;
                 </a>
+                <ShareCard src={`/card/player/${encodeURIComponent(saved)}`}
+                  text="Can you beat me against the KapiiraIQ model? https://kapiiraiq.vercel.app/play" />
               </>
             ) : (
               <p className="text-sm opacity-60">Your points appear after your first picked match finishes.</p>
