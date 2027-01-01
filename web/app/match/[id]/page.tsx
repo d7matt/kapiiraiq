@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { T } from "../../i18n";
 import ShareCard from "../../ShareCard";
+import { trends } from "@/lib/trends";
 
 type Match = {
   id: number; competition: string; kickoff_utc: string; status: string;
@@ -33,7 +34,8 @@ function summary(played: Match[], team: number) {
   const n = games.length || 1;
   return {
     count: games.length,
-    form: games.slice(-5).map((g) => g.letter),
+    form: games.slice(-5).map((g) => g.letter).reverse(),
+    trends: games,
     scored: games.reduce((s, g) => s + g.own, 0) / n,
     conceded: games.reduce((s, g) => s + g.other, 0) / n,
   };
@@ -145,6 +147,15 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         )}
       </section>
 
+      {stats.some((s) => trends(s.name, s.trends).length > 0) && (
+        <section className={card}>
+          <h2 className="font-semibold">Trends</h2>
+          {stats.flatMap((s) => trends(s.name, s.trends)).map((line) => (
+            <p key={line} className="mt-1 text-sm">{line}</p>
+          ))}
+        </section>
+      )}
+
       <section className="grid grid-cols-2 gap-3">
         {stats.map((s) => (
           <div key={s.name} className={card}>
@@ -164,7 +175,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                 </span>
               ))}
             </div>
-            <p className="mt-1 text-xs opacity-60">Last {s.form.length}, newest on the right</p>
+            <p className="mt-1 text-xs opacity-60">Last {s.form.length}, newest first</p>
           </div>
         ))}
       </section>
@@ -200,6 +211,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               {games.slice(-5).reverse().map((m) => (
                 <li key={m.id} className="flex justify-between gap-2">
                   <span>
+                    <span className="opacity-60">
+                      {new Date(m.kickoff_utc).toLocaleDateString("en-GB", { timeZone: "Africa/Kampala", day: "numeric", month: "short" })}
+                    </span>{" "}
                     {short(m.home_team)} {m.home_goals} - {m.away_goals} {short(m.away_team)}
                   </span>
                   <b className={points(m) === 3 ? "text-emerald-600" : points(m) === 1 ? "opacity-60" : "text-red-600"}>

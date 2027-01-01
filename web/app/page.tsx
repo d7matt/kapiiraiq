@@ -83,7 +83,6 @@ function Row({ label, value, tested }: { label: string; value: number; tested: b
       </span>
       <span>
         <b>{percent(value)}</b>{" "}
-        <span className="text-xs opacity-60">fair odds {(1 / Math.max(value, 0.001)).toFixed(2)}</span>
       </span>
     </li>
   );
@@ -269,8 +268,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <details className="mt-6 text-xs opacity-70">
         <summary className="cursor-pointer">How to read this</summary>
         <p className="mt-1">
-          Times are Kampala time. Experimental means not shown to beat a simple average. Fair odds are
-          1 divided by our probability, not a price anyone offers.
+          Times are Kampala time. Experimental means not shown to beat a simple average.
         </p>
       </details>
       <p className="mt-2 flex gap-4 text-xs underline opacity-70">
