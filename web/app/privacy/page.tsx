@@ -24,7 +24,7 @@ export default function Privacy() {
       <p>If you turn alerts on, we store the push address and keys your browser gives us, and a record of alerts already sent. Your browser&apos;s push service delivers them. Signing out turns alerts off on that phone.</p>
 
       <h2 className={h}>Who can see it</h2>
-      <p>Your nickname, points and streak are public. We do not sell your information.</p>
+      <p>Your nickname, points and streak are public. Your picks are also added to your favourite club&apos;s totals in Fan Wars, shown only for clubs with at least 3 fans. We do not sell your information.</p>
       <p>Our data is hosted by Supabase and the site by Vercel. These services may process it outside Uganda.</p>
 
       <h2 className={h}>Deleting your account</h2>

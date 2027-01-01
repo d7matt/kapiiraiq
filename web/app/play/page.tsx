@@ -77,6 +77,7 @@ export default function Play() {
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5">
       <a href="/" className="text-sm font-semibold text-emerald-600">&larr; Back</a>
       <h1 className="text-2xl font-bold"><T k="Beat the Model" /></h1>
+      <a href="/fanwars" className="block text-sm font-semibold text-emerald-600">Fan Wars: whose fans predict best? &rarr;</a>
       <p className="text-sm opacity-70">Pick results before kickoff. Result 3 pts, over/under 2, both score 2, exact score 5. No money.</p>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
