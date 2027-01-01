@@ -10,6 +10,7 @@ type Open = { match_id: number; kickoff_utc: string; matches: { home_team: strin
 type Board = { nickname: string; played: number; points: number; model_points: number };
 
 import Friends from "./Friends";
+import Weekly from "./Weekly";
 import Extras from "./Extras";
 
 export default function Play() {
@@ -129,9 +130,11 @@ export default function Play() {
         ))}
       </section>
       {session && nickname && <Friends db={db} />}
+      <Weekly db={db} nickname={nickname} />
       <p className="text-xs opacity-60">18+. <a className="underline" href="/privacy">Privacy</a></p>
     </main>
   );
 }
+
 
 
