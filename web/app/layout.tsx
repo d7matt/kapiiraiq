@@ -2,6 +2,7 @@
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kapiiraiq.vercel.app"),
   title: "KapiiraIQ",
   description: "Premier League match probabilities with a public track record.",
 };
@@ -13,3 +14,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+
