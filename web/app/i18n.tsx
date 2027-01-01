@@ -12,7 +12,7 @@ const LUGANDA: Record<string, string> = {
   "My Teams": "Ttiimu zange",
   "Beat the Model": "Wangula Model",
   "Coming up": "Egiddako",
-  "All markets": "Ebirala byonna",
+  "All markets": "Akatale koona",
   "disclaimer": "18+. Bino biteeberezo ebyesigamye ku kubala, si magezi ga kusiba. Tewali kikakasibwa.",
 };
 const ENGLISH: Record<string, string> = {
@@ -45,3 +45,4 @@ export function LangToggle() {
     </button>
   );
 }
+
