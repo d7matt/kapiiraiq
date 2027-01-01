@@ -22,7 +22,7 @@ export default function About() {
       <p>Score used: log loss, where lower is better. Premier League win, draw, away: 1.0427 for the model and 1.0854 for the simple average. Champions League, 297 matches: 0.9269 and 1.0192.</p>
       <p>Win, draw and away also passed for La Liga, Serie A, Bundesliga and Ligue 1. Over 1.5 goals passed for La Liga only. The season forecast has not been tested.</p>
       <p>We removed Over 3.5 goals because it did not agree with our other goal figures.</p>
-      <p>A past test does not guarantee future results.</p>
+      <p>A past test does not guarantee future results. See how published predictions have done in the <a className="underline" href="/record">track record</a>.</p>
 
       <h2 className={h}>Data</h2>
       <p>Fixtures and results come from the Football-Data.org API. Past seasons used by the model come from football-data.co.uk.</p>

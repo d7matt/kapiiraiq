@@ -189,7 +189,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <p className="mt-3 text-sm opacity-70">
         {results.length === 0
           ? "Track record starts after the first results."
-          : `Track record: ${hits} of ${results.length} top picks right.`}
+          : `Track record: ${hits} of ${results.length} top picks right.`}{" "}
+        <a href={`/record?league=${league}`} className="font-semibold text-emerald-600 underline">Full record</a>
       </p>
 
       <a href={`/table?league=${league}`} className="mt-1 inline-block text-sm font-semibold text-emerald-600">League table &rarr;</a>

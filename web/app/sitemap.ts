@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE },
     { url: `${SITE}/preview` },
     { url: `${SITE}/about` },
+    { url: `${SITE}/record` },
     { url: `${SITE}/tools` },
     { url: `${SITE}/table` },
     ...items.map((a) => ({ url: `${SITE}${path(a.matches)}` })),
