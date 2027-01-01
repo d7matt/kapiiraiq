@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { LangToggle } from "../i18n";
+import Recap from "./Recap";
 
 type Stats = { played: number; points: number; model_points: number };
 
@@ -114,6 +115,7 @@ export default function Profile() {
         </>
       )}
 
+      {session && <Recap />}
       <a href="/my" className={card}>My Teams and match alerts &rarr;</a>
       <a href="/play" className={card}>Beat the Model and friend leagues &rarr;</a>
 
@@ -140,3 +142,4 @@ export default function Profile() {
     </main>
   );
 }
+
