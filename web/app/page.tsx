@@ -1,3 +1,4 @@
+import { short } from "@/lib/names";
 import type { Metadata } from "next";
 import DateStrip from "./DateStrip";
 import { T, LangToggle } from "./i18n";
@@ -51,7 +52,6 @@ const when = (iso: string) =>
     timeZone: "Africa/Kampala", weekday: "short", day: "numeric", month: "short",
     hour: "2-digit", minute: "2-digit",
   }).format(new Date(iso));
-const short = (name: string) => name.replace(/^AFC | A?FC$| CF$/g, "");
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
 

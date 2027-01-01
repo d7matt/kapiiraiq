@@ -1,4 +1,5 @@
 "use client";
+import { short } from "@/lib/names";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 
@@ -106,7 +107,7 @@ export default function Play() {
               <p className="text-xs opacity-60">
                 {new Date(m.kickoff_utc).toLocaleString("en-GB", { timeZone: "Africa/Kampala", weekday: "short", hour: "2-digit", minute: "2-digit" })}
               </p>
-              <p className="font-semibold">{m.matches.home_team} v {m.matches.away_team}</p>
+              <p className="font-semibold">{short(m.matches.home_team)} v {short(m.matches.away_team)}</p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {[["H", "Home"], ["D", "Draw"], ["A", "Away"]].map(([key, label]) => (
                   <button key={key} onClick={() => choose(m.match_id, key)}
@@ -115,7 +116,7 @@ export default function Play() {
                   </button>
                 ))}
               </div>
-              {picks[m.match_id] && <Extras db={db} matchId={m.match_id} home={m.matches.home_team} away={m.matches.away_team} />}
+              {picks[m.match_id] && <Extras db={db} matchId={m.match_id} home={short(m.matches.home_team)} away={short(m.matches.away_team)} />}
             </div>
           ))}
         </>

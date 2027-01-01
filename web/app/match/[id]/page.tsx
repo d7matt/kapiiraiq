@@ -1,3 +1,4 @@
+import { short } from "@/lib/names";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { T } from "../../i18n";
@@ -19,7 +20,6 @@ async function read<T>(query: string): Promise<T[]> {
   return response.json();
 }
 
-const short = (name: string) => name.replace(/^AFC | A?FC$| CF$/g, "");
 const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
 
 function summary(played: Match[], team: number) {

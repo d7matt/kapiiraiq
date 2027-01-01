@@ -1,4 +1,5 @@
 "use client";
+import { short } from "@/lib/names";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 
@@ -58,7 +59,7 @@ export default function Tools() {
     .filter((p) => p.value >= min && (!testedOnly || p.tested))
     .sort((a, b) => b.value - a.value);
 
-  const name = (r: Row) => `${r.matches.home_team} v ${r.matches.away_team}`;
+  const name = (r: Row) => `${short(r.matches.home_team)} v ${short(r.matches.away_team)}`;
   const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
   const field = "w-full rounded-lg border border-current/20 bg-background p-2 text-sm";
 

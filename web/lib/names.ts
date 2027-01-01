@@ -1,0 +1,36 @@
+// Short team names for small screens. Names not listed only lose their club suffix.
+const SHORT: Record<string, string> = {
+  "Real Racing Club de Santander": "Racing Santander",
+  "Club Atlético de Madrid": "Atlético Madrid",
+  "Rayo Vallecano de Madrid": "Rayo Vallecano",
+  "Real Sociedad de Fútbol": "Real Sociedad",
+  "RCD Espanyol de Barcelona": "Espanyol",
+  "FC Internazionale Milano": "Inter Milan",
+  "US Sassuolo Calcio": "Sassuolo",
+  "Parma Calcio 1913": "Parma",
+  "Cagliari Calcio": "Cagliari",
+  "Udinese Calcio": "Udinese",
+  "Frosinone Calcio": "Frosinone",
+  "Genoa CFC": "Genoa",
+  "ACF Fiorentina": "Fiorentina",
+  "SS Lazio": "Lazio",
+  "SSC Napoli": "Napoli",
+  "Atalanta BC": "Atalanta",
+  "Como 1907": "Como",
+  "Stade Rennais FC 1901": "Rennes",
+  "Stade Brestois 29": "Brest",
+  "Olympique de Marseille": "Marseille",
+  "Olympique Lyonnais": "Lyon",
+  "RC Strasbourg Alsace": "Strasbourg",
+  "Brighton & Hove Albion FC": "Brighton",
+  "Wolverhampton Wanderers FC": "Wolves",
+  "Manchester United FC": "Man United",
+  "Manchester City FC": "Man City",
+  "Tottenham Hotspur FC": "Tottenham",
+  "Newcastle United FC": "Newcastle",
+  "Nottingham Forest FC": "Nott'm Forest",
+  "Borussia Mönchengladbach": "M'gladbach",
+};
+
+export const short = (name: string) =>
+  SHORT[name] ?? SHORT[`${name} FC`] ?? name.replace(/^AFC | A?FC$| CF$/g, "");

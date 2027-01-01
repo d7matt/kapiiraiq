@@ -1,4 +1,5 @@
 "use client";
+import { short } from "@/lib/names";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
@@ -144,7 +145,7 @@ export default function MyTeams() {
                 hour: "2-digit", minute: "2-digit",
               })}
             </p>
-            <p className="font-semibold">{m.home_team} v {m.away_team}</p>
+            <p className="font-semibold">{short(m.home_team)} v {short(m.away_team)}</p>
             <p className="text-sm">
               {p ? (
                 <>
@@ -159,7 +160,7 @@ export default function MyTeams() {
       {past.length > 0 && <h2 className="font-semibold">Recent results</h2>}
       {past.map((m) => (
         <a key={m.id} href={`/match/${m.id}`} className={`${card} text-sm`}>
-          {m.home_team} {m.home_goals} - {m.away_goals} {m.away_team}
+          {short(m.home_team)} {m.home_goals} - {m.away_goals} {short(m.away_team)}
         </a>
       ))}
     </main>

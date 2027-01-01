@@ -1,3 +1,4 @@
+import { short } from "@/lib/names";
 import type { Metadata } from "next";
 
 type Match = {
@@ -8,7 +9,6 @@ type Match = {
 const LEAGUES: Record<string, string> = {
   PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
 };
-const short = (name: string) => name.replace(/^AFC | A?FC$| CF$/g, "");
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ league?: string }> }): Promise<Metadata> {
   const name = LEAGUES[(await searchParams).league ?? "PL"] ?? LEAGUES.PL;

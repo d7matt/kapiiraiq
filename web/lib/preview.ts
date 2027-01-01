@@ -1,3 +1,5 @@
+import { short } from "./names";
+
 export const SITE = "https://kapiiraiq.vercel.app";
 export const LEAGUES: Record<string, string> = {
   PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A",
@@ -23,7 +25,7 @@ export async function read<T>(query: string): Promise<T[]> {
   return response.json();
 }
 
-export const short = (name: string) => name.replace(/^AFC | A?FC$| CF$/g, "");
+export { short };
 export const date = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
     timeZone: "Africa/Kampala", weekday: "long", day: "numeric", month: "long", year: "numeric",
