@@ -273,6 +273,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         </p>
       </details>
       <p className="mt-2 flex gap-4 text-xs underline opacity-70">
+        <a href="/lite">Lite (saves data)</a>
         <a href="/about">About and method</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
