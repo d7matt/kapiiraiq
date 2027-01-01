@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Cranes Hub: Uganda and AFCON 2027",
+  description: "Uganda Cranes qualifying table, recent results, March 2027 fixtures and early model estimates.",
+};
+
+// Typed in by hand. Results to 17 November 2026; estimates made on 1 January 2027.
+const TABLE = [["Uganda", 6], ["Libya", 5], ["Botswana", 4], ["Tunisia", 3]] as const;
+const NEXT = [
+  { date: "24 March 2027", home: "Uganda", away: "Tunisia", chances: [27, 30, 43] },
+  { date: "28 March 2027", home: "Libya", away: "Uganda", chances: [39, 31, 30] },
+];
+const RESULTS = [
+  ["17 Nov 2026", "Botswana 1 - 1 Uganda", "AFCON qualifier"],
+  ["14 Nov 2026", "Uganda 1 - 1 Botswana", "AFCON qualifier"],
+  ["5 Oct 2026", "Uganda 1 - 1 DR Congo", "Friendly"],
+  ["2 Oct 2026", "DR Congo 0 - 2 Uganda", "Friendly"],
+  ["29 Sep 2026", "Uganda 1 - 0 Libya", "AFCON qualifier"],
+  ["24 Sep 2026", "Tunisia 1 - 1 Uganda", "AFCON qualifier"],
+];
+
+export default function Cranes() {
+  const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
+  return (
+    <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
+      <a href="/" className="font-semibold text-emerald-600">&larr; Back</a>
+      <h1 className="text-2xl font-bold">Cranes Hub</h1>
+      <p className="opacity-70">
+        AFCON 2027 runs from 19 June to 17 July in Uganda, Kenya and Tanzania. Uganda has already qualified as a co-host.
+      </p>
+
+      <h2 className="pt-2 font-semibold">Next matches</h2>
+      {NEXT.map((m) => (
+        <section key={m.date} className={card}>
+          <p className="text-xs opacity-60">{m.date} (date may change) &middot; <span className="text-amber-600">Early estimate, Experimental</span></p>
+          <p className="font-semibold">{m.home} v {m.away}</p>
+          <dl className="mt-2 grid grid-cols-3 text-center">
+            {[m.home, "Draw", m.away].map((label, i) => (
+              <div key={label}>
+                <dt className="text-xs opacity-70">{label}</dt>
+                <dd className="text-xl font-bold">{m.chances[i]}%</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      <p className="text-xs opacity-60">
+        Made on 1 January 2027 from past results only. They know nothing about squads or injuries, are not locked
+        predictions and are not counted in the track record. This model has been tested on AFCON finals, not on qualifiers.
+      </p>
+
+      <section className={card}>
+        <h2 className="font-semibold">Group H after 4 matches</h2>
+        {TABLE.map(([team, points], i) => (
+          <p key={team} className="mt-1 flex justify-between">
+            <span>{i + 1}. {team}</span>
+            <b>{points} pts</b>
+          </p>
+        ))}
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">Recent results</h2>
+        {RESULTS.map(([date, score, kind]) => (
+          <div key={date} className="mt-2">
+            <p className="font-medium">{score}</p>
+            <p className="text-xs opacity-60">{date} &middot; {kind}</p>
+          </div>
+        ))}
+      </section>
+
+      <p className="text-xs opacity-60">
+        KapiiraIQ is not affiliated with CAF or FUFA. 18+. Statistical estimates, not betting advice.
+      </p>
+    </main>
+  );
+}
