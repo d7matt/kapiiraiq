@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useSyncExternalStore } from "react";
 import ThemeToggle from "./ThemeToggle";
 
@@ -38,13 +38,16 @@ export function LangToggle() {
     <>
       <ThemeToggle />
       <button
+      aria-label="Switch language"
       className="rounded-full border border-current/15 px-2 py-1.5 text-xs font-semibold"
       onClick={() => {
         localStorage.setItem("lang", lang === "lg" ? "en" : "lg");
         window.dispatchEvent(new Event("lang"));
       }}
     >
-      {lang === "lg" ? "ENG" : "LUG"}
+      <span className={lang === "lg" ? "opacity-40" : ""}>ENG</span>
+      {" / "}
+      <span className={lang === "lg" ? "" : "opacity-40"}>LUG</span>
     </button>
     </>
   );

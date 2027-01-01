@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kapiiraiq.vercel.app"),
-  title: "KapiiraIQ",
+  title: { default: "KapiiraIQ", template: "%s | KapiiraIQ" },
   description: "Football match probabilities for the Premier League, Champions League, La Liga, Serie A, Bundesliga and Ligue 1, with a public track record.",
 };
 

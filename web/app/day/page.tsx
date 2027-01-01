@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import DateStrip from "../DateStrip";
 import { LEAGUES, Match, read, short } from "@/lib/preview";
+
+export const metadata: Metadata = {
+  title: "Matches by date",
+  description: "Football fixtures and results by date, in Kampala time.",
+};
 
 export default async function Day({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const asked = (await searchParams).d ?? "";

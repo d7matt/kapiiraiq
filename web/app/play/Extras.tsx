@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 type Mine = { over25: boolean | null; btts: boolean | null; home_score: number | null; away_score: number | null };
 type Model = { p_over_2_5: number; p_btts: number; top_scores: { score: string }[] | null };
 
-export default function Extras({ db, matchId }: { db: SupabaseClient; matchId: number }) {
+type Props = { db: SupabaseClient; matchId: number; home: string; away: string };
+
+export default function Extras({ db, matchId, home, away }: Props) {
   const [mine, setMine] = useState<Mine>({ over25: null, btts: null, home_score: null, away_score: null });
   const [model, setModel] = useState<Model | null>(null);
   const [error, setError] = useState("");
@@ -43,25 +45,28 @@ export default function Extras({ db, matchId }: { db: SupabaseClient; matchId: n
   );
 
   const score = (field: "home_score" | "away_score", label: string) => (
-    <select aria-label={label} className="rounded-lg border border-current/20 bg-background p-2 text-sm"
-      value={mine[field] ?? ""}
-      onChange={(e) => save({ [field]: e.target.value === "" ? null : Number(e.target.value) })}>
-      <option value="">{label}</option>
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option key={n} value={n}>{n}</option>)}
-    </select>
+    <label className="text-xs">
+      <span className="block truncate opacity-70">{label} goals</span>
+      <select className="mt-1 w-full rounded-lg border border-current/20 bg-background p-2 text-sm"
+        value={mine[field] ?? ""}
+        onChange={(e) => save({ [field]: e.target.value === "" ? null : Number(e.target.value) })}>
+        <option value="">-</option>
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </label>
   );
 
   return (
     <div className="mt-3 space-y-2 border-t border-current/10 pt-3">
-      {toggle("over25", "Goals", ["Over 2.5", "Under 2.5"], model ? lean(model.p_over_2_5, "over", "under") : "")}
+      {toggle("over25", "Total goals, line 2.5", ["Over 2.5", "Under 2.5"], model ? lean(model.p_over_2_5, "over", "under") : "")}
       {toggle("btts", "Both teams score", ["Yes", "No"], model ? lean(model.p_btts, "yes", "no") : "")}
       <div>
         <p className="text-xs opacity-70">
           Exact score (5 pts){model?.top_scores?.[0] && ` - model: ${model.top_scores[0].score}, experimental`}
         </p>
         <div className="mt-1 grid grid-cols-2 gap-2">
-          {score("home_score", "Home")}
-          {score("away_score", "Away")}
+          {score("home_score", home)}
+          {score("away_score", away)}
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}

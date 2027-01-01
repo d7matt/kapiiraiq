@@ -1,4 +1,6 @@
-﻿import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { T } from "../../i18n";
 
 type Match = {
   id: number; competition: string; kickoff_utc: string; status: string;
@@ -56,6 +58,15 @@ function table(played: Match[]) {
     .map(([team, row]) => ({ team, ...row }));
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^\d+$/.test(id)) notFound();
+  const [match] = await read<Match>(`matches?select=*&id=eq.${id}`);
+  if (!match) notFound();
+  const name = `${short(match.home_team)} v ${short(match.away_team)}`;
+  return { title: `${name} stats and prediction`, description: `${name}: probabilities, form, table position and recent results.` };
+}
+
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
@@ -98,9 +109,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <h2 className="font-semibold">Prediction</h2>
         {prediction ? (
           <dl className="mt-2 grid grid-cols-3 text-center">
-            {([[home.name, prediction.p_home], ["Draw", prediction.p_draw], [away.name, prediction.p_away]] as const).map(
-              ([label, value]) => (
-                <div key={label}>
+            {([[home.name, prediction.p_home], [<T key="d" k="Draw" />, prediction.p_draw], [away.name, prediction.p_away]] as const).map(
+              ([label, value], i) => (
+                <div key={i}>
                   <dt className="text-xs opacity-70">{label}</dt>
                   <dd className="text-xl font-bold">{Math.round(value * 100)}%</dd>
                 </div>

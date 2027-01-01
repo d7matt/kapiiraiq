@@ -1,4 +1,6 @@
-﻿type Match = {
+import type { Metadata } from "next";
+
+type Match = {
   home_team_id: number; away_team_id: number; home_team: string; away_team: string;
   home_goals: number; away_goals: number;
 };
@@ -7,6 +9,11 @@ const LEAGUES: Record<string, string> = {
   PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
 };
 const short = (name: string) => name.replace(/^AFC | A?FC$| CF$/g, "");
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ league?: string }> }): Promise<Metadata> {
+  const name = LEAGUES[(await searchParams).league ?? "PL"] ?? LEAGUES.PL;
+  return { title: `${name} table and season forecast`, description: `${name} league table with an experimental season forecast.` };
+}
 
 export default async function TablePage({ searchParams }: { searchParams: Promise<{ league?: string }> }) {
   const asked = (await searchParams).league ?? "PL";

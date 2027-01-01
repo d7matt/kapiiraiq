@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ARTICLES, LEAGUES, Article, date, path, read, short } from "@/lib/preview";
 
 export const metadata: Metadata = {
-  title: "Football match previews and predictions | KapiiraIQ",
+  title: "Football match previews and predictions",
   description: "Matchday previews with probabilities and form for Europe's top leagues and the Champions League.",
   alternates: { canonical: "/preview" },
 };

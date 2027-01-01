@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = (await load((await params).slug)).matches;
   const name = `${short(m.home_team)} v ${short(m.away_team)}`;
   return {
-    title: `${name} prediction and preview, ${date(m.kickoff_utc)} | KapiiraIQ`,
+    title: `${name} prediction and preview, ${date(m.kickoff_utc)}`,
     description: `${name} (${LEAGUES[m.competition]}): win, draw and away probabilities, recent form and a public track record.`,
     alternates: { canonical: path(m) },
   };

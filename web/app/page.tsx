@@ -1,4 +1,5 @@
-﻿import DateStrip from "./DateStrip";
+import type { Metadata } from "next";
+import DateStrip from "./DateStrip";
 import { T, LangToggle } from "./i18n";
 import AccountButton from "./AccountButton";
 export const revalidate = 60;
@@ -8,7 +9,7 @@ const LEAGUES: Record<string, string> = {
 };
 // Markets that beat a simple average in backtests.
 const TESTED: Record<string, string[]> = {
-  PL: ["result", "over35"], CL: ["result"], PD: ["result", "over15"], SA: ["result"], BL1: ["result"], FL1: ["result"],
+  PL: ["result"], CL: ["result"], PD: ["result", "over15"], SA: ["result"], BL1: ["result"], FL1: ["result"],
 };
 
 type Teams = { home_team: string; away_team: string };
@@ -20,7 +21,6 @@ type Prediction = Probs & {
   low_data: boolean;
   p_over_1_5: number | null;
   p_over_2_5: number;
-  p_over_3_5: number | null;
   p_btts: number;
   top_scores: { score: string; p: number }[] | null;
   matches: Teams & { status: string };
@@ -97,7 +97,6 @@ function Markets({ p, league }: { p: Prediction; league: string }) {
     ["Draw or away", p.p_draw + p.p_away, "result"],
     ["Over 1.5 goals", p.p_over_1_5, "over15"],
     ["Over 2.5 goals", p.p_over_2_5, "over25"],
-    ["Over 3.5 goals", p.p_over_3_5, "over35"],
     ["Both teams score", p.p_btts, "btts"],
   ];
   return (
@@ -113,6 +112,13 @@ function Markets({ p, league }: { p: Prediction; league: string }) {
       </ul>
     </details>
   );
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ league?: string }> }): Promise<Metadata> {
+  const name = LEAGUES[(await searchParams).league ?? ""];
+  return name
+    ? { title: `${name} predictions`, description: `${name} win, draw and away probabilities with a public track record.` }
+    : {};
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ league?: string; view?: string }> }) {
@@ -262,6 +268,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           1 divided by our probability, not a price anyone offers.
         </p>
       </details>
+      <p className="mt-2 flex gap-4 text-xs underline opacity-70">
+        <a href="/about">About and method</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </p>
       <p className="mt-2 text-xs opacity-60"><T k="disclaimer" /></p>
 
       <nav className="fixed inset-x-0 bottom-0 border-t border-current/10 bg-background pb-[env(safe-area-inset-bottom)]">

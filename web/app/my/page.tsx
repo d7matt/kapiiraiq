@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import Alerts from "./Alerts";
+import { T } from "../i18n";
 
 const LEAGUES: Record<string, string> = {
   PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1",
@@ -104,7 +105,7 @@ export default function MyTeams() {
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5">
       <a href="/" className="text-sm font-semibold text-emerald-600">&larr; Back</a>
-      <h1 className="text-2xl font-bold">My Teams</h1>
+      <h1 className="text-2xl font-bold"><T k="My Teams" /></h1>
       {session ? (
         <p className="text-sm opacity-70">
           {session.user.email} &middot; <button className="underline" onClick={signOut}>Sign out</button>
@@ -145,8 +146,11 @@ export default function MyTeams() {
             </p>
             <p className="font-semibold">{m.home_team} v {m.away_team}</p>
             <p className="text-sm">
-              {p ? `Home ${percent(p.p_home)} / Draw ${percent(p.p_draw)} / Away ${percent(p.p_away)}`
-                : "Prediction within 2 days of kickoff"}
+              {p ? (
+                <>
+                  <T k="Home" /> {percent(p.p_home)} / <T k="Draw" /> {percent(p.p_draw)} / <T k="Away" /> {percent(p.p_away)}
+                </>
+              ) : "Prediction within 2 days of kickoff"}
             </p>
           </a>
         );

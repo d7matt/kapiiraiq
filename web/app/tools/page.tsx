@@ -8,12 +8,12 @@ const LEAGUES: Record<string, string> = {
 };
 // Markets that beat a simple average in backtests.
 const TESTED: Record<string, string[]> = {
-  PL: ["result", "over35"], CL: ["result"], PD: ["result", "over15"], SA: ["result"],
+  PL: ["result"], CL: ["result"], PD: ["result", "over15"], SA: ["result"],
   BL1: ["result"], FL1: ["result"],
 };
 type Row = {
   match_id: number; kickoff_utc: string; p_home: number; p_draw: number; p_away: number;
-  p_over_1_5: number | null; p_over_2_5: number; p_over_3_5: number | null; p_btts: number;
+  p_over_1_5: number | null; p_over_2_5: number; p_btts: number;
   matches: { competition: string; home_team: string; away_team: string };
 };
 type Pick = { id: number; label: string; market: string; value: number; tested: boolean; row: Row };
@@ -26,8 +26,6 @@ const MARKETS: [string, string, string, (r: Row) => number | null][] = [
   ["x2", "Draw or away", "result", (r) => r.p_draw + r.p_away],
   ["o15", "Over 1.5 goals", "over15", (r) => r.p_over_1_5],
   ["o25", "Over 2.5 goals", "over25", (r) => r.p_over_2_5],
-  ["u35", "Under 3.5 goals", "over35", (r) => (r.p_over_3_5 == null ? null : 1 - r.p_over_3_5)],
-  ["o35", "Over 3.5 goals", "over35", (r) => r.p_over_3_5],
   ["btts", "Both teams score", "btts", (r) => r.p_btts],
 ];
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 
@@ -12,6 +12,7 @@ type Board = { nickname: string; played: number; points: number; model_points: n
 import Friends from "./Friends";
 import Weekly from "./Weekly";
 import Extras from "./Extras";
+import { T } from "../i18n";
 
 export default function Play() {
   const [session, setSession] = useState<Session | null>(null);
@@ -75,7 +76,7 @@ export default function Play() {
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5">
       <a href="/" className="text-sm font-semibold text-emerald-600">&larr; Back</a>
-      <h1 className="text-2xl font-bold">Beat the Model</h1>
+      <h1 className="text-2xl font-bold"><T k="Beat the Model" /></h1>
       <p className="text-sm opacity-70">Pick results before kickoff. Result 3 pts, over/under 2, both score 2, exact score 5. No money.</p>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -109,11 +110,11 @@ export default function Play() {
                 {[["H", "Home"], ["D", "Draw"], ["A", "Away"]].map(([key, label]) => (
                   <button key={key} onClick={() => choose(m.match_id, key)}
                     className={`rounded-xl py-2 text-sm font-semibold ${picks[m.match_id] === key ? "bg-emerald-600 text-white" : "bg-current/10"}`}>
-                    {label}
+                    <T k={label} />
                   </button>
                 ))}
               </div>
-              {picks[m.match_id] && <Extras db={db} matchId={m.match_id} />}
+              {picks[m.match_id] && <Extras db={db} matchId={m.match_id} home={m.matches.home_team} away={m.matches.away_team} />}
             </div>
           ))}
         </>
