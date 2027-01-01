@@ -4,7 +4,7 @@ Football match intelligence for users in Uganda (18+). No betting, no stakes, no
 
 ## Stack
 - `pipeline/`: Python 3.11+. Fetches data and runs the model. Scheduled with GitHub Actions.
-- `web/`: Next.js + TypeScript PWA on Vercel (not started yet). Keep it portable: no Vercel-only services.
+- `web/`: Next.js + TypeScript PWA on Vercel. Keep it portable: no Vercel-only services.
 - `supabase/migrations/`: all database changes, as SQL files.
 - Data: football-data.org v4 (10 requests/minute on the free tier).
 
