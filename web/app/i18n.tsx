@@ -1,5 +1,6 @@
-"use client";
+﻿"use client";
 import { useSyncExternalStore } from "react";
+import ThemeToggle from "./ThemeToggle";
 
 // Draft translations: have a fluent speaker check and edit these.
 const LUGANDA: Record<string, string> = {
@@ -34,7 +35,9 @@ export function T({ k }: { k: string }) {
 export function LangToggle() {
   const lang = useLang();
   return (
-    <button
+    <>
+      <ThemeToggle />
+      <button
       className="rounded-full border border-current/15 px-2 py-1.5 text-xs font-semibold"
       onClick={() => {
         localStorage.setItem("lang", lang === "lg" ? "en" : "lg");
@@ -43,5 +46,7 @@ export function LangToggle() {
     >
       {lang === "lg" ? "ENG" : "LUG"}
     </button>
+    </>
   );
 }
+

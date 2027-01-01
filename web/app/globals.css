@@ -24,3 +24,13 @@ body {
 
 .bg-emerald-600.text-white { color: #0b0d12; }
 article.rounded-2xl, section.rounded-2xl { background-color: #16181f; }
+
+:root[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #16181f;
+  --color-emerald-500: #059669;
+  --color-emerald-600: #047857;
+  color-scheme: light;
+}
+:root[data-theme="light"] .bg-emerald-600.text-white { color: #ffffff; }
+:root[data-theme="light"] :is(article, section).rounded-2xl { background-color: #f4f4f5; }
