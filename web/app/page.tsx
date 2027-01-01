@@ -1,4 +1,5 @@
-﻿import { T, LangToggle } from "./i18n";
+﻿import DateStrip from "./DateStrip";
+import { T, LangToggle } from "./i18n";
 import AccountButton from "./AccountButton";
 export const revalidate = 60;
 
@@ -168,6 +169,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
       <a href="/tools" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Filters and calculator &rarr;</a>
 
+      <DateStrip />
+
       <nav className="mt-3 grid grid-cols-3 gap-2">
         {Object.entries(LEAGUES).map(([code, name]) => (
           <a key={code} href={`/?league=${code}&view=${view}`}
@@ -274,6 +277,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     </main>
   );
 }
+
 
 
 

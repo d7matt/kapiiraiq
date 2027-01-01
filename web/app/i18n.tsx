@@ -41,9 +41,7 @@ export function LangToggle() {
         window.dispatchEvent(new Event("lang"));
       }}
     >
-      {lang === "lg" ? "EN" : "LG"}
+      {lang === "lg" ? "ENG" : "LUG"}
     </button>
   );
 }
-
-

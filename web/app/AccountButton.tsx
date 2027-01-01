@@ -10,7 +10,7 @@ export default function AccountButton() {
     );
   }, []);
   return (
-    <a href="/my" className="rounded-full border border-current/15 px-3 py-1.5 text-sm font-semibold">
+    <a href="/profile" className="rounded-full border border-current/15 px-3 py-1.5 text-sm font-semibold">
       {name || "Sign in"}
     </a>
   );
