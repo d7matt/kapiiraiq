@@ -10,6 +10,8 @@ type Locked = {
   home_team: string; away_team: string; created_at: string; p_home: number; p_draw: number; p_away: number;
 };
 
+type Result = { home_team: string; away_team: string; home_goals: number; away_goals: number };
+
 // Typed in by hand. Results to 17 November 2026; estimates made on 1 January 2027.
 const TABLE = [["Uganda", 6], ["Libya", 5], ["Botswana", 4], ["Tunisia", 3]] as const;
 const NEXT = [
@@ -28,6 +30,7 @@ const RESULTS = [
 export default async function Cranes() {
   // If the table cannot be read, the page still shows the early estimates.
   const locked = await read<Locked>("cranes_predictions?select=*").catch(() => []);
+  const results = await read<Result>("cranes_results?select=*").catch(() => []);
   const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
@@ -37,16 +40,24 @@ export default async function Cranes() {
         AFCON 2027 runs from 19 June to 17 July in Uganda, Kenya and Tanzania. Uganda has already qualified as a co-host.
       </p>
 
-      <h2 className="pt-2 font-semibold">Next matches</h2>
+      <h2 className="pt-2 font-semibold">March qualifiers</h2>
       {NEXT.map((m) => {
         const p = locked.find((l) => l.home_team === m.home && l.away_team === m.away);
         const chances = p ? [p.p_home, p.p_draw, p.p_away].map((v) => Math.round(v * 100)) : m.chances;
+        const r = results.find((x) => x.home_team === m.home && x.away_team === m.away);
+        const happened = !r ? null : r.home_goals > r.away_goals ? 0 : r.home_goals === r.away_goals ? 1 : 2;
+        const verdict = p && happened !== null
+          ? [p.p_home, p.p_draw, p.p_away][happened] >= Math.max(p.p_home, p.p_draw, p.p_away) ? "Hit" : "Miss"
+          : null;
         return (
         <section key={m.date} className={card}>
           <p className="text-xs opacity-60">{m.date} (date may change) &middot; <span className="text-amber-600">
             {p ? `Locked ${new Date(p.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Kampala", day: "numeric", month: "short" })}` : "Early estimate"}, Experimental
           </span></p>
-          <p className="font-semibold">{m.home} v {m.away}</p>
+          <p className="font-semibold">
+            {r ? `${m.home} ${r.home_goals} - ${r.away_goals} ${m.away}` : `${m.home} v ${m.away}`}{" "}
+            {verdict && <span className={verdict === "Hit" ? "text-emerald-600" : "text-red-600"}>{verdict}</span>}
+          </p>
           <dl className="mt-2 grid grid-cols-3 text-center">
             {[m.home, "Draw", m.away].map((label, i) => (
               <div key={label}>

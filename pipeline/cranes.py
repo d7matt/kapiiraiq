@@ -35,6 +35,31 @@ def missing_time(rows, today):
     return [r for r in rows if not r["time_kampala"] and 0 <= (date.fromisoformat(r["date"]) - today).days <= 7]
 
 
+def finished(rows):
+    """Fixtures with both scores typed in."""
+    return [r for r in rows if r["home_goals"].strip().isdigit() and r["away_goals"].strip().isdigit()]
+
+
+def client():
+    from supabase import create_client
+    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY")
+    if not url or not key:
+        sys.exit("Error: SUPABASE_URL or SUPABASE_SECRET_KEY is missing")
+    return create_client(url, key)
+
+
+def save_results(db, rows):
+    """Save scores, only for matches that had a locked prediction."""
+    published = {(r["match_date"], r["home_team"], r["away_team"])
+                 for r in db.table("cranes_predictions").select("match_date,home_team,away_team").execute().data}
+    for r in finished(rows):
+        if (r["date"], r["home"], r["away"]) in published:
+            db.table("cranes_results").upsert({
+                "match_date": r["date"], "home_team": r["home"], "away_team": r["away"],
+                "home_goals": int(r["home_goals"]), "away_goals": int(r["away_goals"]),
+            }).execute()
+
+
 def main():
     load_dotenv()
     now = datetime.now(timezone.utc)
@@ -42,16 +67,14 @@ def main():
         rows = list(csv.DictReader(file))
     for r in missing_time(rows, now.date()):
         print(f"::warning::Add the kickoff time for {r['home']} v {r['away']} in cranes_fixtures.csv")
+    if finished(rows):
+        save_results(client(), rows)
     upcoming = due(rows, now)
     if not upcoming:
         print("No Cranes match to publish.")
         return
 
-    from supabase import create_client
-    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY")
-    if not url or not key:
-        sys.exit("Error: SUPABASE_URL or SUPABASE_SECRET_KEY is missing")
-    table = create_client(url, key).table("cranes_predictions")
+    table = client().table("cranes_predictions")
     done = {(r["match_date"], r["home_team"], r["away_team"])
             for r in table.select("match_date,home_team,away_team").execute().data}
     upcoming = [r for r in upcoming if (r["date"], r["home"], r["away"]) not in done]
