@@ -88,6 +88,9 @@ export default function Admin() {
         <a href={`/leagues/${slug}/admin/knockouts`} className="block rounded-xl border border-emerald-600 py-2 text-center font-semibold text-emerald-600">
           Cup and Plate knockouts
         </a>
+        <a href={`/leagues/${slug}/admin/photos`} className="block rounded-xl border border-emerald-600 py-2 text-center font-semibold text-emerald-600">
+          Player photos
+        </a>
         {(league as League & { hidden?: boolean }).hidden && (
           <p className="text-amber-600">This league is hidden from the public. Contact KapiiraIQ through the feedback form.</p>
         )}

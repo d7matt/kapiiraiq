@@ -7,7 +7,7 @@ const HEADERS = { "Cache-Control": "public, max-age=300, s-maxage=300" };
 type Box = { label: string; value: string; strong: boolean };
 
 export function card(input: { top: string; title: string[]; note: string; boxes: Box[]; bottom: string;
-  logo?: string | null; rows?: [string, string][]; footer?: string;
+  logo?: string | null; rows?: [string, string][]; footer?: string; photo?: string | null;
 }) {
   return new ImageResponse(
     (
@@ -27,6 +27,10 @@ export function card(input: { top: string; title: string[]; note: string; boxes:
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
+          {input.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={input.photo} alt="" width={320} height={320} style={{ borderRadius: 32, marginBottom: 24 }} />
+          ) : null}
           {input.title.map((line, i) => (
             <div key={i} style={{ display: "flex", fontSize: 84, fontWeight: 700, lineHeight: 1.2 }}>{line}</div>
           ))}

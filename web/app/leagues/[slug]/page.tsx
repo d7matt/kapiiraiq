@@ -117,7 +117,7 @@ export default async function LeaguePage({ params }: Props) {
           <details key={t.id} className="mt-2">
             <summary>{t.name}</summary>
             {players.filter((p) => p.team_id === t.id).map((p) => (
-              <p key={p.id} className="mt-1">{p.name}{p.intake && ` (${p.intake})`}{p.verified ? " - verified" : " - not verified"}</p>
+              <p key={p.id} className="mt-1"><a className="underline" href={`/leagues/${league.slug}/player/${p.id}`}>{p.name}</a>{p.intake && ` (${p.intake})`}{p.verified ? " - verified" : " - not verified"}</p>
             ))}
           </details>
         ))}

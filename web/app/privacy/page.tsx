@@ -27,6 +27,9 @@ export default function Privacy() {
       <p>Your nickname, points and streak are public. Your picks are also added to your favourite club&apos;s totals in Fan Wars, shown only for clubs with at least 3 fans. We do not sell your information.</p>
       <p>Our data is hosted by Supabase and the site by Vercel. These services may process it outside Uganda.</p>
 
+      <h2 className={h}>League players</h2>
+      <p>League admins add players&apos; names, teams, intake years, goals and cards, which are public. A photo is added only when the admin confirms the player agreed. Ask your league admin to correct or remove your details.</p>
+
       <h2 className={h}>Deleting your account</h2>
       <p>Open your <a className="underline" href="/profile">profile</a> and choose &quot;Delete my account&quot;. This removes your account, nickname, picks, favourite teams, alert settings and any friend leagues you created.</p>
       <p>Feedback you sent is kept, but no longer linked to your account.</p>
