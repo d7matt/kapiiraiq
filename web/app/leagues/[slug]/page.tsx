@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Event, Game, Player, Team, standings, suspended, tally } from "@/lib/league";
+import { League, when } from "@/lib/leagueData";
+import { read } from "@/lib/preview";
+import ShareCard from "../../ShareCard";
+
+type Props = { params: Promise<{ slug: string }> };
+const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
+
+async function find(slug: string) {
+  if (!/^[a-z0-9-]{3,40}$/.test(slug)) notFound();
+  const [league] = await read<League>(`al_leagues?select=*&slug=eq.${slug}`);
+  if (!league) notFound();
+  return league;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const league = await find((await params).slug);
+  return { title: league.name, description: `${league.name}: table, fixtures, top scorers and cards.` };
+}
+
+export default async function LeaguePage({ params }: Props) {
+  const league = await find((await params).slug);
+  const of = `select=*&league_id=eq.${league.id}`;
+  const [teams, players, games, events] = await Promise.all([
+    read<Team>(`al_teams?${of}`), read<Player>(`al_players?${of}`),
+    read<Game>(`al_matches?${of}&order=kickoff_utc`), read<Event>(`al_events?${of}`),
+  ]);
+  const team = (id: number) => teams.find((t) => t.id === id)?.name ?? "";
+  const lines = standings(teams, games);
+  const named = (rows: ReturnType<typeof tally>) => rows.slice(0, 10).map(({ player, count }) => (
+    <p key={player.id} className="mt-1 flex justify-between gap-2">
+      <span>{player.name} <span className="text-xs opacity-60">{team(player.team_id)}</span></span><b>{count}</b>
+    </p>
+  ));
+  const banned = suspended(players, games, events);
+  const keepers = lines.filter((l) => l.clean > 0).sort((a, b) => b.clean - a.clean).slice(0, 5);
+
+  return (
+    <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
+      <h1 className="text-2xl font-bold">{league.name}</h1>
+      {league.sponsor && <p className="font-semibold text-emerald-600">Sponsored by {league.sponsor}</p>}
+
+      <section className={card}>
+        <h2 className="font-semibold">Table</h2>
+        <table className="mt-2 w-full tabular-nums">
+          <thead className="text-xs opacity-60">
+            <tr className="text-right"><th className="text-left">Team</th><th>P</th><th>GD</th><th>Pts</th></tr>
+          </thead>
+          <tbody>
+            {lines.map((l, i) => (
+              <tr key={l.team.id} className="border-t border-current/10 text-right">
+                <td className="py-1 text-left">
+                  {i + 1}. {l.team.name}
+                  {l.team.sponsor && <span className="block text-xs opacity-60">{l.team.sponsor}</span>}
+                </td>
+                <td>{l.played}</td><td>{l.diff}</td>
+                <td>{l.points}{l.team.points_deducted > 0 && "*"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-1 text-xs opacity-60">* points deducted</p>
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">Matches</h2>
+        {games.map((g) => {
+          const done = g.home_goals !== null;
+          const line = `${team(g.home_id)} ${done ? `${g.home_goals} - ${g.away_goals}` : "v"} ${team(g.away_id)}`;
+          const best = events.find((e) => e.match_id === g.id && e.kind === "potm");
+          const player = players.find((p) => p.id === best?.player_id);
+          return (
+            <div key={g.id} className="mt-3">
+              <p className="font-medium">{line}{g.walkover && " (walkover)"}</p>
+              <p className="text-xs opacity-60">{when(g.kickoff_utc)}{g.pitch && ` - ${g.pitch}`}</p>
+              {player && <p className="text-xs">Player of the Match: {player.name}</p>}
+              {done && <ShareCard src={`/card/league/${g.id}`} text={`${league.name}: ${line}`} />}
+            </div>
+          );
+        })}
+      </section>
+
+      <section className={card}><h2 className="font-semibold">Golden Boot</h2>{named(tally(players, events, "goal"))}</section>
+      <section className={card}>
+        <h2 className="font-semibold">Golden Glove (clean sheets by team)</h2>
+        {keepers.map((l) => <p key={l.team.id} className="mt-1 flex justify-between"><span>{l.team.name}</span><b>{l.clean}</b></p>)}
+      </section>
+      <section className={card}>
+        <h2 className="font-semibold">Discipline</h2>
+        {banned.map((p) => <p key={p.id} className="text-red-600">Suspended next match: {p.name} ({team(p.team_id)})</p>)}
+        <p className="mt-2 text-xs opacity-60">Yellow cards</p>{named(tally(players, events, "yellow"))}
+        <p className="mt-2 text-xs opacity-60">Red cards</p>{named(tally(players, events, "red"))}
+      </section>
+      <section className={card}>
+        <h2 className="font-semibold">Squads</h2>
+        {teams.map((t) => (
+          <details key={t.id} className="mt-2">
+            <summary>{t.name}</summary>
+            {players.filter((p) => p.team_id === t.id).map((p) => (
+              <p key={p.id} className="mt-1">{p.name}{p.intake && ` (${p.intake})`}{p.verified ? " - verified" : " - not verified"}</p>
+            ))}
+          </details>
+        ))}
+      </section>
+      <p className="text-xs opacity-60">
+        <a className="underline" href={`/leagues/${league.slug}/admin`}>League admin</a> - Powered by <a className="underline" href="/">KapiiraIQ</a>
+      </p>
+    </main>
+  );
+}
