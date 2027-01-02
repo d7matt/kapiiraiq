@@ -2,6 +2,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
+import LogoUpload from "./LogoUpload";
 import { LeagueData, League, when } from "@/lib/leagueData";
 
 type Field = [name: string, label: string, options?: [string | number, string][], type?: string, value?: string | number];
@@ -119,6 +120,7 @@ export default function Admin() {
         ["walkover_goals", "Walkover score (goals to nil)", undefined, "number", league.walkover_goals],
         ["rules_text", "Other rules (transfers, quotas, eligibility)", undefined, "text", league.rules_text ?? ""]], (v) =>
         run(db.from("al_leagues").update({ ...v, sponsor: v.sponsor || null }).eq("id", league.id).select()))}
+        <LogoUpload save={(logo) => run(db.from("al_leagues").update({ sponsor_logo: logo }).eq("id", league.id).select())} />
       </>)}
     </main>
   );

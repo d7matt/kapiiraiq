@@ -37,7 +37,7 @@ export default function ShareCard({ src, text }: { src: string; text: string }) 
   return (
     <div id="share" className="mt-3 space-y-2">
       {!preview ? (
-        <button className={button} onClick={make}>Make a share card</button>
+        <button className={button} onClick={make}>{src.includes("/standings/") ? "Share the table" : src.includes("/potm/") ? "Player of the Match card" : "Make a share card"}</button>
       ) : (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}

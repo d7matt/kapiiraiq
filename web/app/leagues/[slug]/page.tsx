@@ -41,6 +41,8 @@ export default async function LeaguePage({ params }: Props) {
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
       <h1 className="text-2xl font-bold">{league.name}</h1>
       {league.sponsor && <p className="font-semibold text-emerald-600">Sponsored by {league.sponsor}</p>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {league.sponsor_logo && <img src={league.sponsor_logo} alt={`${league.sponsor ?? "Sponsor"} logo`} className="max-h-20 rounded-lg" />}
 
       <section className={card}>
         <h2 className="font-semibold">Table</h2>
@@ -62,6 +64,7 @@ export default async function LeaguePage({ params }: Props) {
           </tbody>
         </table>
         <p className="mt-1 text-xs opacity-60">* points deducted</p>
+        <ShareCard src={`/card/standings/${league.slug}`} text={`${league.name} standings`} />
       </section>
 
       <section className={card}>
@@ -76,6 +79,7 @@ export default async function LeaguePage({ params }: Props) {
               <p className="font-medium">{line}{g.walkover && " (walkover)"}</p>
               <p className="text-xs opacity-60">{when(g.kickoff_utc)}{g.pitch && ` - ${g.pitch}`}</p>
               {player && <p className="text-xs">Player of the Match: {player.name}</p>}
+              {best && player && <ShareCard src={`/card/potm/${best.id}`} text={`${league.name} Player of the Match: ${player.name}`} />}
               {done && <ShareCard src={`/card/league/${g.id}`} text={`${league.name}: ${line}`} />}
             </div>
           );

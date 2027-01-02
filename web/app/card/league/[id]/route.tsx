@@ -25,5 +25,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       { label: "Away", value: String(away), strong: away > home },
     ],
     bottom: `kapiiraiq.vercel.app/leagues/${league.slug}`,
+    logo: league.sponsor_logo, footer: "Powered by KapiiraIQ",
   });
 }
