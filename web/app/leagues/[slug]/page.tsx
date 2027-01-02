@@ -76,8 +76,10 @@ export default async function LeaguePage({ params }: Props) {
           const player = players.find((p) => p.id === best?.player_id);
           return (
             <div key={g.id} className="mt-3">
-              <p className="font-medium">{line}{g.walkover && " (walkover)"}</p>
-              <p className="text-xs opacity-60">{when(g.kickoff_utc)}{g.pitch && ` - ${g.pitch}`}</p>
+              <p className="font-medium">{line}{g.walkover && " (walkover)"}
+                {g.pen_winner && g.home_goals === g.away_goals ? ` (${team(g.pen_winner)} on penalties)` : ""}</p>
+              <p className="text-xs opacity-60">{g.stage && g.stage !== "league" && `${g.stage === "cup" ? "Cup" : "Plate"} ${g.round === 2 ? "final" : g.round === 4 ? "semi-final" : "quarter-final"} - `}
+                {when(g.kickoff_utc)}{g.pitch && ` - ${g.pitch}`}</p>
               {player && <p className="text-xs">Player of the Match: {player.name}</p>}
               {best && player && <ShareCard src={`/card/potm/${best.id}`} text={`${league.name} Player of the Match: ${player.name}`} />}
               {done && <ShareCard src={`/card/league/${g.id}`} text={`${league.name}: ${line}`} />}
@@ -90,6 +92,18 @@ export default async function LeaguePage({ params }: Props) {
       <section className={card}>
         <h2 className="font-semibold">Golden Glove (clean sheets by team)</h2>
         {keepers.map((l) => <p key={l.team.id} className="mt-1 flex justify-between"><span>{l.team.name}</span><b>{l.clean}</b></p>)}
+      </section>
+      <section className={card}>
+        <h2 className="font-semibold">Player of the Match awards</h2>{named(tally(players, events, "potm"))}
+        <h2 className="mt-3 font-semibold">Fair Play</h2>
+        <p className="text-xs opacity-60">Fewest card points: yellow 1, red 3</p>
+        {teams.map((t) => ({
+          name: t.name,
+          points: events.filter((e) => players.find((p) => p.id === e.player_id)?.team_id === t.id)
+            .reduce((sum, e) => sum + (e.kind === "yellow" ? 1 : e.kind === "red" ? 3 : 0), 0),
+        })).sort((a, b) => a.points - b.points || a.name.localeCompare(b.name)).slice(0, 3).map((t) => (
+          <p key={t.name} className="mt-1 flex justify-between"><span>{t.name}</span><b>{t.points}</b></p>
+        ))}
       </section>
       <section className={card}>
         <h2 className="font-semibold">Discipline</h2>
