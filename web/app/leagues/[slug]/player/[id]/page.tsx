@@ -29,7 +29,7 @@ export default async function PlayerPage({ params }: Props) {
           <b>{s.season}</b>: {s.goals} goals, {s.potm} Player of the Match, {s.yellow} yellow, {s.red} red
         </p>
       ))}
-      <ShareCard src={`/card/alumni/${player.id}`} text={`${player.name}, ${league.name}`} />
+      <ShareCard count={league.id} src={`/card/alumni/${player.id}`} text={`${player.name}, ${league.name}`} />
     </main>
   );
 }

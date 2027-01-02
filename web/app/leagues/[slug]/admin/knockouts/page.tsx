@@ -2,7 +2,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
-import { Game, Team, firstRound, nextRound, standings } from "@/lib/league";
+import { Game, Team, firstRound, nextRound, season, standings } from "@/lib/league";
 import { League } from "@/lib/leagueData";
 
 const NAMES: Record<number, string> = { 8: "Quarter-finals", 4: "Semi-finals", 2: "Final" };
@@ -22,7 +22,7 @@ export default function Knockouts() {
     }
     setLeague(found);
     setTeams((await db.from("al_teams").select("*").eq("league_id", found.id)).data ?? []);
-    setGames((await db.from("al_matches").select("*").eq("league_id", found.id).order("id")).data ?? []);
+    setGames(season((await db.from("al_matches").select("*").eq("league_id", found.id).order("id")).data ?? [], []).games);
   }, [slug]);
   useEffect(() => {
     load();

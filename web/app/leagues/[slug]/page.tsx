@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Event, Game, Player, Team, standings, suspended, tally } from "@/lib/league";
+import { Event, Game, Player, Team, season, standings, suspended, tally } from "@/lib/league";
 import { League, when } from "@/lib/leagueData";
 import { read } from "@/lib/preview";
 import ShareCard from "../../ShareCard";
+import CountView from "./CountView";
 
 type Props = { params: Promise<{ slug: string }> };
 const card = "rounded-2xl border border-current/10 bg-current/[0.03] p-4";
@@ -20,13 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: league.name, description: `${league.name}: table, fixtures, top scorers and cards.` };
 }
 
-export default async function LeaguePage({ params }: Props) {
+export default async function LeaguePage({ params, searchParams }: Props & { searchParams: Promise<{ season?: string }> }) {
   const league = await find((await params).slug);
   const of = `select=*&league_id=eq.${league.id}`;
-  const [teams, players, games, events] = await Promise.all([
+  const [teams, players, allGames, allEvents] = await Promise.all([
     read<Team>(`al_teams?${of}`), read<Player>(`al_players?${of}`),
     read<Game>(`al_matches?${of}&order=kickoff_utc`), read<Event>(`al_events?${of}`),
   ]);
+  const { year, years, games, events } = season(allGames, allEvents, (await searchParams).season);
   const team = (id: number) => teams.find((t) => t.id === id)?.name ?? "";
   const lines = standings(teams, games, league);
   const named = (rows: ReturnType<typeof tally>) => rows.slice(0, 10).map(({ player, count }) => (
@@ -40,6 +42,12 @@ export default async function LeaguePage({ params }: Props) {
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
       <h1 className="text-2xl font-bold">{league.name}</h1>
+      <CountView league={league.id} />
+      {years.length > 1 && (
+        <p className="flex gap-3">
+          {years.map((y) => <a key={y} href={`/leagues/${league.slug}?season=${y}`} className={y === year ? "font-bold" : "underline"}>{y}</a>)}
+        </p>
+      )}
       {league.sponsor && <p className="font-semibold text-emerald-600">Sponsored by {league.sponsor}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {league.sponsor_logo && <img src={league.sponsor_logo} alt={`${league.sponsor ?? "Sponsor"} logo`} className="max-h-20 rounded-lg" />}
@@ -64,7 +72,7 @@ export default async function LeaguePage({ params }: Props) {
           </tbody>
         </table>
         <p className="mt-1 text-xs opacity-60">* points deducted</p>
-        <ShareCard src={`/card/standings/${league.slug}`} text={`${league.name} standings`} />
+        <ShareCard count={league.id} src={`/card/standings/${league.slug}?season=${year}`} text={`${league.name} standings`} />
       </section>
 
       <section className={card}>
@@ -81,8 +89,8 @@ export default async function LeaguePage({ params }: Props) {
               <p className="text-xs opacity-60">{g.stage && g.stage !== "league" && `${g.stage === "cup" ? "Cup" : "Plate"} ${g.round === 2 ? "final" : g.round === 4 ? "semi-final" : "quarter-final"} - `}
                 {when(g.kickoff_utc)}{g.pitch && ` - ${g.pitch}`}</p>
               {player && <p className="text-xs">Player of the Match: {player.name}</p>}
-              {best && player && <ShareCard src={`/card/potm/${best.id}`} text={`${league.name} Player of the Match: ${player.name}`} />}
-              {done && <ShareCard src={`/card/league/${g.id}`} text={`${league.name}: ${line}`} />}
+              {best && player && <ShareCard count={league.id} src={`/card/potm/${best.id}`} text={`${league.name} Player of the Match: ${player.name}`} />}
+              {done && <ShareCard count={league.id} src={`/card/league/${g.id}`} text={`${league.name}: ${line}`} />}
             </div>
           );
         })}

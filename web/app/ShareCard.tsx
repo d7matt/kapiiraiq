@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
+import { db } from "@/lib/db";
 import Spinner from "./Spinner";
 
 // Two steps: the picture is only downloaded when asked for, and phones
 // allow sharing only straight after a tap.
-export default function ShareCard({ src, text }: { src: string; text: string }) {
+export default function ShareCard({ src, text, count }: { src: string; text: string; count?: number }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [status, setStatus] = useState("");
@@ -24,6 +25,7 @@ export default function ShareCard({ src, text }: { src: string; text: string }) 
   }
 
   async function share() {
+    if (count) db.rpc("al_count", { league: count, what: "share" }).then(() => {});
     if (!file || !navigator.canShare?.({ files: [file] })) {
       return setStatus("Sharing is not supported here. Save the picture, then attach it in WhatsApp.");
     }

@@ -87,6 +87,15 @@ export function suspended(players: Player[], games: Game[], events: Event[], rul
   });
 }
 
+// A season is a calendar year. Returns one season's matches and events.
+export function season(games: Game[], events: Event[], asked?: string | null) {
+  const years = [...new Set(games.map((g) => g.kickoff_utc.slice(0, 4)))].sort().reverse();
+  const year = asked && years.includes(asked) ? asked : years[0];
+  const mine = games.filter((g) => g.kickoff_utc.slice(0, 4) === year);
+  const ids = new Set(mine.map((g) => g.id));
+  return { year, years, games: mine, events: events.filter((e) => ids.has(e.match_id)) };
+}
+
 // Seeds in bracket order, so that the top two can only meet in the final.
 export function firstRound(seeds: number[]): [number, number][] {
   const size = seeds.length >= 8 ? 8 : seeds.length >= 4 ? 4 : 0;
