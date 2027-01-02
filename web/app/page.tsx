@@ -174,6 +174,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
       <a href="/tools" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Match filters &rarr;</a>
       <a href="/cranes" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Cranes Hub: AFCON 2027 &rarr;</a>
+      <a href="/afcon" className="mt-2 block text-center text-sm font-semibold text-emerald-600">AFCON 2027 groups &rarr;</a>
+      <a href="/fanwars" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Fan Wars &rarr;</a>
 
       <DateStrip />
 

@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/about` },
     { url: `${SITE}/record` },
     { url: `${SITE}/cranes` },
+    { url: `${SITE}/afcon` },
     { url: `${SITE}/fanwars` },
     { url: `${SITE}/tools` },
     { url: `${SITE}/table` },

@@ -31,7 +31,8 @@ def match_row(r):
     done = r["home_goals"].strip().isdigit() and r["away_goals"].strip().isdigit()
     return {
         "id": FIRST_ID + int(r["number"]), "competition": "AFCON",
-        "kickoff_utc": kickoff(r).isoformat(), "status": "FINISHED" if done else "TIMED",
+        "kickoff_utc": kickoff(r).isoformat(),
+        "matchday": ord(r["group"].strip().upper()) - 64 if r["group"].strip() else None, "status": "FINISHED" if done else "TIMED",
         "home_team_id": team_id(r["home"]), "home_team": r["home"],
         "away_team_id": team_id(r["away"]), "away_team": r["away"],
         "home_goals": int(r["home_goals"]) if done else None,
