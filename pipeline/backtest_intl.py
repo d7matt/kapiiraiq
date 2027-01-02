@@ -84,7 +84,8 @@ def fit(matches, reference, xi, ridge, friendly):
     return index, theta
 
 
-def probabilities(model, match):
+def score_grid(model, match):
+    """Chance of each score (home goals down, away goals across) and expected goals."""
     index, theta = model
     n = len(index)
     adv, base, rho = theta[2 * n:]
@@ -99,6 +100,11 @@ def probabilities(model, match):
     grid[0, 1] *= 1 + lam * rho
     grid[1, 1] *= 1 - rho
     grid /= grid.sum()
+    return grid, float(lam), float(mu)
+
+
+def probabilities(model, match):
+    grid = score_grid(model, match)[0]
     return np.array([np.tril(grid, -1).sum(), np.trace(grid), np.triu(grid, 1).sum()])
 
 

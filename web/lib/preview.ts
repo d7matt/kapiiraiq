@@ -3,7 +3,7 @@ import { short } from "./names";
 export const SITE = "https://kapiiraiq.vercel.app";
 export const LEAGUES: Record<string, string> = {
   PL: "Premier League", CL: "Champions League", PD: "La Liga", SA: "Serie A",
-  BL1: "Bundesliga", FL1: "Ligue 1",
+  BL1: "Bundesliga", FL1: "Ligue 1", AFCON: "AFCON 2027",
 };
 
 export type Match = {
