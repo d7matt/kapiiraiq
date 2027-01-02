@@ -47,7 +47,7 @@ export default async function Afcon() {
       <a href="/" className="font-semibold text-emerald-600">&larr; Back</a>
       <h1 className="text-2xl font-bold">AFCON 2027</h1>
       <p className="opacity-70">19 June to 17 July in Uganda, Kenya and Tanzania. The top two in each group and the four best third-placed teams advance.</p>
-      <a href="/cranes" className="block font-semibold text-emerald-600">Cranes Hub &rarr;</a>
+      <a href="/cranes" className="block font-semibold text-emerald-600">Cranes Hub: Uganda&apos;s road to AFCON</a>
 
       {groups.length === 0 && <p className={card}>Groups and fixtures will appear here after the draw.</p>}
       {groups.map((g) => <Table key={g.name} title={g.name} lines={g.lines} through={2} />)}

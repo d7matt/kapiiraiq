@@ -1,3 +1,4 @@
+import Pitch from "../Pitch";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Event, Game, Player, Team, season, standings, suspended, tally } from "@/lib/league";
@@ -41,7 +42,14 @@ export default async function LeaguePage({ params, searchParams }: Props & { sea
 
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
-      <h1 className="text-2xl font-bold">{league.name}</h1>
+      <a href="/leagues" className="font-semibold text-emerald-600">&larr; All leagues</a>
+      <h1 className="sr-only">{league.name}</h1>
+      <Pitch title={league.name} />
+      <nav aria-label="Sections" className="sticky top-0 z-10 -mx-4 flex gap-2 overflow-x-auto bg-background px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        {["Table", "Matches", "Scorers", "Awards", "Squads", "Rules"].map((s) => (
+          <a key={s} href={`#${s.toLowerCase()}`} className="shrink-0 rounded-full border border-current/15 px-4 py-2 font-semibold">{s}</a>
+        ))}
+      </nav>
       <CountView league={league.id} />
       {years.length > 1 && (
         <p className="flex gap-3">
@@ -53,7 +61,7 @@ export default async function LeaguePage({ params, searchParams }: Props & { sea
       {league.sponsor_logo && <img src={league.sponsor_logo} alt={`${league.sponsor ?? "Sponsor"} logo`} className="max-h-20 rounded-lg" />}
 
       <section className={card}>
-        <h2 className="font-semibold">Table</h2>
+        <h2 id="table" className="scroll-mt-16 text-base font-bold">Table</h2>
         <table className="mt-2 w-full tabular-nums">
           <thead className="text-xs opacity-60">
             <tr className="text-right"><th className="text-left">Team</th><th>P</th><th>GD</th><th>Pts</th></tr>
@@ -76,7 +84,7 @@ export default async function LeaguePage({ params, searchParams }: Props & { sea
       </section>
 
       <section className={card}>
-        <h2 className="font-semibold">Matches</h2>
+        <h2 id="matches" className="scroll-mt-16 text-base font-bold">Matches</h2>
         {games.map((g) => {
           const done = g.home_goals !== null;
           const line = `${team(g.home_id)} ${done ? `${g.home_goals} - ${g.away_goals}` : "v"} ${team(g.away_id)}`;
@@ -96,13 +104,13 @@ export default async function LeaguePage({ params, searchParams }: Props & { sea
         })}
       </section>
 
-      <section className={card}><h2 className="font-semibold">Golden Boot</h2>{named(tally(players, events, "goal"))}</section>
+      <section className={card}><h2 id="scorers" className="scroll-mt-16 text-base font-bold">Golden Boot</h2>{named(tally(players, events, "goal"))}</section>
       <section className={card}>
         <h2 className="font-semibold">Golden Glove (clean sheets by team)</h2>
         {keepers.map((l) => <p key={l.team.id} className="mt-1 flex justify-between"><span>{l.team.name}</span><b>{l.clean}</b></p>)}
       </section>
       <section className={card}>
-        <h2 className="font-semibold">Player of the Match awards</h2>{named(tally(players, events, "potm"))}
+        <h2 id="awards" className="scroll-mt-16 text-base font-bold">Player of the Match awards</h2>{named(tally(players, events, "potm"))}
         <h2 className="mt-3 font-semibold">Fair Play</h2>
         <p className="text-xs opacity-60">Fewest card points: yellow 1, red 3</p>
         {teams.map((t) => ({
@@ -120,7 +128,7 @@ export default async function LeaguePage({ params, searchParams }: Props & { sea
         <p className="mt-2 text-xs opacity-60">Red cards</p>{named(tally(players, events, "red"))}
       </section>
       <section className={card}>
-        <h2 className="font-semibold">Squads</h2>
+        <h2 id="squads" className="scroll-mt-16 text-base font-bold">Squads</h2>
         {teams.map((t) => (
           <details key={t.id} className="mt-2">
             <summary>{t.name}</summary>
@@ -131,7 +139,7 @@ export default async function LeaguePage({ params, searchParams }: Props & { sea
         ))}
       </section>
       <section className={card}>
-        <h2 className="font-semibold">Rules</h2>
+        <h2 id="rules" className="scroll-mt-16 text-base font-bold">Rules</h2>
         <p className="mt-1">
           Win {league.win_points}, draw {league.draw_points}. Level teams: {league.tiebreak === "goals"
             ? "goal difference, goals scored, then head-to-head"

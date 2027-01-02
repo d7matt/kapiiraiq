@@ -1,3 +1,4 @@
+import Pitch from "./leagues/Pitch";
 import { short } from "@/lib/names";
 import type { Metadata } from "next";
 import DateStrip from "./DateStrip";
@@ -166,17 +167,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         </a>
       </header>
 
-      <a href="/play" className="mt-3 block rounded-xl bg-emerald-600 py-2 text-center text-sm font-semibold text-white"><T k="Beat the Model" /></a>
+      <div className="mt-3">
+        <Pitch title="Your alumni league, live">
+          <p className="text-sm">Tables, top scorers and share cards for your Sunday football.</p>
+          <a href="/leagues" className="inline-block rounded-full bg-amber-400 px-5 py-2 text-sm font-bold text-black">See leagues</a>
+        </Pitch>
+      </div>
 
-      <a href="/my" className="mt-2 block rounded-xl border border-emerald-600 py-2 text-center text-sm font-semibold text-emerald-600"><T k="My Teams" /></a>
-
-      <a href="/preview" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Match previews &rarr;</a>
-
-      <a href="/tools" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Match filters &rarr;</a>
-      <a href="/cranes" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Cranes Hub: AFCON 2027 &rarr;</a>
-      <a href="/afcon" className="mt-2 block text-center text-sm font-semibold text-emerald-600">AFCON 2027 groups &rarr;</a>
-      <a href="/fanwars" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Fan Wars &rarr;</a>
-      <a href="/leagues" className="mt-2 block text-center text-sm font-semibold text-emerald-600">Alumni leagues &rarr;</a>
+      <nav aria-label="More" className="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+        {([["/play", <T key="p" k="Beat the Model" />], ["/my", <T key="m" k="My Teams" />], ["/fanwars", "Fan Wars"],
+          ["/afcon", "AFCON 2027"], ["/preview", "Previews"], ["/tools", "Match filters"]] as const).map(([href, label]) => (
+          <a key={href} href={href} className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-600/40 px-1 text-emerald-600">
+            {label}
+          </a>
+        ))}
+      </nav>
 
       <DateStrip />
 
