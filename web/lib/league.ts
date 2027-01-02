@@ -7,10 +7,21 @@ export type Game = {
 };
 export type Event = { id: number; match_id: number; player_id: number; kind: "goal" | "yellow" | "red" | "potm" };
 
+export type Rules = {
+  win_points: number; draw_points: number; tiebreak: "goals" | "head";
+  yellow_limit: number; yellow_ban: number; red_ban: number; walkover_goals: number;
+};
+export const PREMIER: Rules = {
+  win_points: 3, draw_points: 1, tiebreak: "goals", yellow_limit: 5, yellow_ban: 1, red_ban: 1, walkover_goals: 3,
+};
+
 const played = (games: Game[]) => games.filter((g) => g.home_goals !== null && g.away_goals !== null);
 
-// Points, goal difference, goals scored, then head-to-head points.
-export function standings(teams: Team[], games: Game[]) {
+// "goals": points, goal difference, goals scored, head-to-head (Premier League style).
+// "head": points, head-to-head, goal difference, goals scored.
+export function standings(teams: Team[], games: Game[], rules: Rules = PREMIER) {
+  const result = (own: number, other: number) =>
+    own > other ? rules.win_points : own === other ? rules.draw_points : 0;
   const lines = teams.map((team) => {
     const line = { team, played: 0, points: -team.points_deducted, diff: 0, goals: 0, clean: 0 };
     for (const g of played(games)) {
@@ -19,7 +30,7 @@ export function standings(teams: Team[], games: Game[]) {
       const own = (home ? g.home_goals : g.away_goals)!;
       const other = (home ? g.away_goals : g.home_goals)!;
       line.played += 1;
-      line.points += own > other ? 3 : own === other ? 1 : 0;
+      line.points += result(own, other);
       line.diff += own - other;
       line.goals += own;
       if (other === 0 && !g.walkover) line.clean += 1;
@@ -27,7 +38,8 @@ export function standings(teams: Team[], games: Game[]) {
     return line;
   });
   type Line = (typeof lines)[number];
-  const level = (a: Line, b: Line) => b.points - a.points || b.diff - a.diff || b.goals - a.goals;
+  const goals = (a: Line, b: Line) => b.diff - a.diff || b.goals - a.goals;
+  const level = (a: Line, b: Line) => b.points - a.points || (rules.tiebreak === "goals" ? goals(a, b) : 0);
   const headToHead = (line: Line) => {
     const tied = lines.filter((o) => o !== line && level(o, line) === 0).map((o) => o.team.id);
     return played(games).reduce((sum, g) => {
@@ -36,10 +48,12 @@ export function standings(teams: Team[], games: Game[]) {
       if (!home && !away) return sum;
       const own = (home ? g.home_goals : g.away_goals)!;
       const other = (home ? g.away_goals : g.home_goals)!;
-      return sum + (own > other ? 3 : own === other ? 1 : 0);
+      return sum + result(own, other);
     }, 0);
   };
-  return lines.sort((a, b) => level(a, b) || headToHead(b) - headToHead(a) || a.team.name.localeCompare(b.team.name));
+  return lines.sort(
+    (a, b) => level(a, b) || headToHead(b) - headToHead(a) || goals(a, b) || a.team.name.localeCompare(b.team.name),
+  );
 }
 
 export function tally(players: Player[], events: Event[], kind: Event["kind"]) {
@@ -49,11 +63,24 @@ export function tally(players: Player[], events: Event[], kind: Event["kind"]) {
     .sort((a, b) => b.count - a.count || a.player.name.localeCompare(b.player.name));
 }
 
-// A red card in a team's latest played match suspends the player for the next one.
-export function suspended(players: Player[], games: Game[], events: Event[]) {
-  const newest = played(games).sort((a, b) => b.kickoff_utc.localeCompare(a.kickoff_utc));
-  return players.filter((p) => {
-    const last = newest.find((g) => g.home_id === p.team_id || g.away_id === p.team_id);
-    return !!last && events.some((e) => e.kind === "red" && e.player_id === p.id && e.match_id === last.id);
+// Bans are served in the team's next played matches. Returns who still has matches to miss.
+export function suspended(players: Player[], games: Game[], events: Event[], rules: Rules = PREMIER) {
+  const order = played(games).sort((a, b) => a.kickoff_utc.localeCompare(b.kickoff_utc));
+  return players.flatMap((player) => {
+    let left = 0;
+    let yellows = 0;
+    for (const g of order) {
+      if (g.home_id !== player.team_id && g.away_id !== player.team_id) continue;
+      if (left > 0) left -= 1;
+      for (const e of events) {
+        if (e.match_id !== g.id || e.player_id !== player.id) continue;
+        if (e.kind === "red") left += rules.red_ban;
+        if (e.kind === "yellow") {
+          yellows += 1;
+          if (rules.yellow_limit > 0 && yellows % rules.yellow_limit === 0) left += rules.yellow_ban;
+        }
+      }
+    }
+    return left > 0 ? [{ ...player, left }] : [];
   });
 }

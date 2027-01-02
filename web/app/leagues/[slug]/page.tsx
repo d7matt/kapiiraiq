@@ -28,13 +28,13 @@ export default async function LeaguePage({ params }: Props) {
     read<Game>(`al_matches?${of}&order=kickoff_utc`), read<Event>(`al_events?${of}`),
   ]);
   const team = (id: number) => teams.find((t) => t.id === id)?.name ?? "";
-  const lines = standings(teams, games);
+  const lines = standings(teams, games, league);
   const named = (rows: ReturnType<typeof tally>) => rows.slice(0, 10).map(({ player, count }) => (
     <p key={player.id} className="mt-1 flex justify-between gap-2">
       <span>{player.name} <span className="text-xs opacity-60">{team(player.team_id)}</span></span><b>{count}</b>
     </p>
   ));
-  const banned = suspended(players, games, events);
+  const banned = suspended(players, games, events, league);
   const keepers = lines.filter((l) => l.clean > 0).sort((a, b) => b.clean - a.clean).slice(0, 5);
 
   return (
@@ -89,7 +89,7 @@ export default async function LeaguePage({ params }: Props) {
       </section>
       <section className={card}>
         <h2 className="font-semibold">Discipline</h2>
-        {banned.map((p) => <p key={p.id} className="text-red-600">Suspended next match: {p.name} ({team(p.team_id)})</p>)}
+        {banned.map((p) => <p key={p.id} className="text-red-600">Suspended: {p.name} ({team(p.team_id)}), matches to miss: {p.left}</p>)}
         <p className="mt-2 text-xs opacity-60">Yellow cards</p>{named(tally(players, events, "yellow"))}
         <p className="mt-2 text-xs opacity-60">Red cards</p>{named(tally(players, events, "red"))}
       </section>
@@ -103,6 +103,17 @@ export default async function LeaguePage({ params }: Props) {
             ))}
           </details>
         ))}
+      </section>
+      <section className={card}>
+        <h2 className="font-semibold">Rules</h2>
+        <p className="mt-1">
+          Win {league.win_points}, draw {league.draw_points}. Level teams: {league.tiebreak === "goals"
+            ? "goal difference, goals scored, then head-to-head"
+            : "head-to-head, then goal difference and goals scored"}.
+          {league.yellow_limit > 0 && ` Every ${league.yellow_limit} yellow cards: ${league.yellow_ban} match ban.`}
+          {` Red card: ${league.red_ban} match ban. Walkover: ${league.walkover_goals}-0.`}
+        </p>
+        {league.rules_text && <p className="mt-2 whitespace-pre-line">{league.rules_text}</p>}
       </section>
       <p className="text-xs opacity-60">
         <a className="underline" href={`/leagues/${league.slug}/admin`}>League admin</a> - Powered by <a className="underline" href="/">KapiiraIQ</a>

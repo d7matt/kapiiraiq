@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { standings, suspended } from "../lib/league.ts";
+import { PREMIER, standings, suspended } from "../lib/league.ts";
 
 const team = (id, name, points_deducted = 0) => ({ id, name, sponsor: null, points_deducted });
 const game = (id, home_id, away_id, home_goals, away_goals) =>
@@ -16,4 +16,13 @@ test("a red card suspends only until the team plays again", () => {
   const red = [{ match_id: 1, player_id: 9, kind: "red" }];
   assert.equal(suspended(players, [game(1, 1, 2, 0, 0)], red).length, 1);
   assert.equal(suspended(players, [game(1, 1, 2, 0, 0), game(2, 1, 2, 1, 0)], red).length, 0);
+});
+
+test("admins can change the rules", () => {
+  const players = [{ id: 9, team_id: 1 }];
+  const yellows = [1, 2].map((match_id) => ({ match_id, player_id: 9, kind: "yellow" }));
+  const games = [game(1, 1, 2, 1, 0), game(2, 1, 2, 0, 0)];
+  assert.equal(suspended(players, games, yellows).length, 0);
+  assert.equal(suspended(players, games, yellows, { ...PREMIER, yellow_limit: 2, yellow_ban: 2 })[0].left, 2);
+  assert.equal(standings([team(1, "A"), team(2, "B")], games, { ...PREMIER, win_points: 2 })[0].points, 3);
 });

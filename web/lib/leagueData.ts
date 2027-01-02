@@ -1,6 +1,6 @@
-import type { Event, Game, Player, Team } from "./league";
+import type { Event, Game, Player, Rules, Team } from "./league";
 
-export type League = { id: number; slug: string; name: string; sponsor: string | null };
+export type League = Rules & { id: number; slug: string; name: string; sponsor: string | null; rules_text: string | null };
 
 export const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", {

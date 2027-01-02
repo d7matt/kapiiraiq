@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { LeagueData, League, when } from "@/lib/leagueData";
 
-type Field = [name: string, label: string, options?: [string | number, string][], type?: string];
+type Field = [name: string, label: string, options?: [string | number, string][], type?: string, value?: string | number];
 
 export default function Admin() {
   const { slug } = useParams<{ slug: string }>();
@@ -12,12 +12,16 @@ export default function Admin() {
   const [data, setData] = useState<LeagueData>({ teams: [], players: [], games: [], events: [] });
   const [signedIn, setSignedIn] = useState(false);
   const [note, setNote] = useState("");
+  const [problem, setProblem] = useState("Loading league...");
+  const [admin, setAdmin] = useState(false);
 
   const load = useCallback(async () => {
     setSignedIn(!!(await db.auth.getSession()).data.session);
-    const found = (await db.from("al_leagues").select("*").eq("slug", slug).maybeSingle()).data as League | null;
+    const { data: row, error } = await db.from("al_leagues").select("*").eq("slug", slug).maybeSingle();
+    const found = row as League | null;
     setLeague(found);
-    if (!found) return;
+    if (!found) return setProblem(error ? `Could not load: ${error.message}` : `There is no league called "${slug}". Create it at /leagues.`);
+    setAdmin((await db.rpc("al_is_admin", { league: found.id })).data === true);
     const rows = (table: string) => db.from(table).select("*").eq("league_id", found.id).order("id");
     const [teams, players, games, events] = await Promise.all(["al_teams", "al_players", "al_matches", "al_events"].map(rows));
     setData({ teams: teams.data ?? [], players: players.data ?? [], games: games.data ?? [], events: events.data ?? [] });
@@ -44,15 +48,15 @@ export default function Admin() {
       save(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>);
     }}>
       <h2 className="font-semibold">{title}</h2>
-      {fields.map(([name, label, options, type]) => (
+      {fields.map(([name, label, options, type, value]) => (
         <label key={name} className="block text-xs">
           {label}
           {options ? (
-            <select name={name} className="mt-1 w-full rounded-lg border border-current/20 bg-background p-2 text-sm">
-              {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+            <select name={name} defaultValue={value} className="mt-1 w-full rounded-lg border border-current/20 bg-background p-2 text-sm">
+              {options.map(([option, text]) => <option key={option} value={option}>{text}</option>)}
             </select>
           ) : (
-            <input name={name} type={type ?? "text"} className="mt-1 w-full rounded-lg border border-current/20 bg-background p-2 text-sm" />
+            <input name={name} defaultValue={value} type={type ?? "text"} className="mt-1 w-full rounded-lg border border-current/20 bg-background p-2 text-sm" />
           )}
         </label>
       ))}
@@ -60,7 +64,7 @@ export default function Admin() {
     </form>
   );
 
-  if (!league) return <main className="p-4">Loading league...</main>;
+  if (!league) return <main className="p-4">{problem}</main>;
   const id = { league_id: league.id };
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">
@@ -71,12 +75,16 @@ export default function Admin() {
         </button>
       )}
       <p className="sticky top-0 bg-background py-1 font-semibold">{note}</p>
+      {signedIn && !admin && <p>This Google account is not an admin of this league.</p>}
+      {admin && (<>
 
       {form("Enter a result", [["match", "Match", games], ["home", "Home goals", undefined, "number"], ["away", "Away goals", undefined, "number"],
-        ["walkover", "Walkover?", [["no", "No"], ["yes", "Yes"]]]], (v) =>
-        v.home && v.away && run(db.from("al_matches")
-          .update({ home_goals: Number(v.home), away_goals: Number(v.away), walkover: v.walkover === "yes" })
-          .eq("id", v.match).select()))}
+        ["walkover", "Walkover?", [["no", "No"], ["home", "Home team wins"], ["away", "Away team wins"]]]], (v) => {
+        const walkover = v.walkover !== "no";
+        if (!walkover && !(v.home && v.away)) return setNote("Enter both scores.");
+        const goals = (side: "home" | "away") => (walkover ? (v.walkover === side ? league.walkover_goals : 0) : Number(v[side]));
+        run(db.from("al_matches").update({ home_goals: goals("home"), away_goals: goals("away"), walkover }).eq("id", v.match).select());
+      })}
       {form("Goal, card or Player of the Match", [["match", "Match", games], ["player", "Player", players],
         ["kind", "What", [["goal", "Goal"], ["yellow", "Yellow card"], ["red", "Red card"], ["potm", "Player of the Match"]]]], (v) =>
         run(db.from("al_events").insert({ ...id, match_id: v.match, player_id: v.player, kind: v.kind }).select()))}
@@ -97,6 +105,18 @@ export default function Admin() {
         v.name.trim() && run(db.from("al_teams").insert({ ...id, name: v.name.trim(), sponsor: v.sponsor || null }).select()))}
       {form("Deduct points (total)", [["team", "Team", teams], ["points", "Points", undefined, "number"]], (v) =>
         v.points && run(db.from("al_teams").update({ points_deducted: Number(v.points) }).eq("id", v.team).select()))}
+      {form("League rules (starts as Premier League style)", [
+        ["name", "League name", undefined, "text", league.name], ["sponsor", "Title sponsor", undefined, "text", league.sponsor ?? ""],
+        ["win_points", "Points for a win", undefined, "number", league.win_points],
+        ["draw_points", "Points for a draw", undefined, "number", league.draw_points],
+        ["tiebreak", "Level on points", [["goals", "Goal difference first"], ["head", "Head-to-head first"]], undefined, league.tiebreak],
+        ["yellow_limit", "Yellow cards before a ban (0 = never)", undefined, "number", league.yellow_limit],
+        ["yellow_ban", "Matches banned for yellows", undefined, "number", league.yellow_ban],
+        ["red_ban", "Matches banned for a red", undefined, "number", league.red_ban],
+        ["walkover_goals", "Walkover score (goals to nil)", undefined, "number", league.walkover_goals],
+        ["rules_text", "Other rules (transfers, quotas, eligibility)", undefined, "text", league.rules_text ?? ""]], (v) =>
+        run(db.from("al_leagues").update({ ...v, sponsor: v.sponsor || null }).eq("id", league.id).select()))}
+      </>)}
     </main>
   );
 }
