@@ -77,6 +77,9 @@ export default function Admin() {
       <p className="sticky top-0 bg-background py-1 font-semibold">{note}</p>
       {signedIn && !admin && <p>This Google account is not an admin of this league.</p>}
       {admin && (<>
+        {(league as League & { hidden?: boolean }).hidden && (
+          <p className="text-amber-600">This league is hidden from the public. Contact KapiiraIQ through the feedback form.</p>
+        )}
 
       {form("Enter a result", [["match", "Match", games], ["home", "Home goals", undefined, "number"], ["away", "Away goals", undefined, "number"],
         ["walkover", "Walkover?", [["no", "No"], ["home", "Home team wins"], ["away", "Away team wins"]]]], (v) => {
