@@ -2,6 +2,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
+import Spinner from "../../../../Spinner";
 import { suspended } from "@/lib/league";
 import { LeagueData, League, when } from "@/lib/leagueData";
 
@@ -86,7 +87,7 @@ export default function Manage() {
     load();
   }, [load]);
 
-  if (!league) return <main className="p-4">{note}</main>;
+  if (!league) return <main className="p-4">{note === "Loading..." ? <Spinner /> : note}</main>;
 
   const team = (id: number) => data.teams.find((t) => t.id === id)?.name ?? "";
   const done = (message: string) => {

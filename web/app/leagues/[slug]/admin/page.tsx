@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import LogoUpload from "./LogoUpload";
+import Spinner from "../../../Spinner";
 import { LeagueData, League, when } from "@/lib/leagueData";
 
 type Field = [name: string, label: string, options?: [string | number, string][], type?: string, value?: string | number];
@@ -65,7 +66,7 @@ export default function Admin() {
     </form>
   );
 
-  if (!league) return <main className="p-4">{problem}</main>;
+  if (!league) return <main className="p-4">{problem === "Loading league..." ? <Spinner text={problem} /> : problem}</main>;
   const id = { league_id: league.id };
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-5 text-sm">

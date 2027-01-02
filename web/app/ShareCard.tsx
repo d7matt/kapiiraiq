@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Spinner from "./Spinner";
 
 // Two steps: the picture is only downloaded when asked for, and phones
 // allow sharing only straight after a tap.
@@ -46,7 +47,7 @@ export default function ShareCard({ src, text }: { src: string; text: string }) 
           <a className="block text-center text-sm underline" href={preview} download="kapiiraiq.png">Save picture</a>
         </>
       )}
-      {status && <p className="text-sm">{status}</p>}
+      {status === "Making the card..." ? <Spinner text={status} /> : status && <p className="text-sm">{status}</p>}
     </div>
   );
 }
